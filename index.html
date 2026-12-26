@@ -93,6 +93,7 @@ body:has(#sosyalnav a) :is(header,section,footer){padding-left:max(5%,86px)}
 #sosyalnav .sosyal a svg{width:25px;height:25px}
 body:has(#sosyalnav a) :is(header,section,footer){padding-left:60px}
 }
+.sosyal a[aria-label=E-posta]{background:#188038}
 </style>
 </head>
 <body>
@@ -159,6 +160,12 @@ function sosyalciz(hedef){
     const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',isim);a.title=isim;a.innerHTML=IKONLAR[k];
     kutu.appendChild(a)
   });
+  const ep=veri.iletisim.eposta;
+  if(hedef.id==='sosyalnav'&&ep){
+    const a=document.createElement('a');a.href='mailto:'+ep;a.setAttribute('aria-label','E-posta');a.title=ep;
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+    kutu.appendChild(a)
+  }
   hedef.appendChild(kutu)
 }
 function kutuciz(){
