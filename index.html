@@ -29,7 +29,7 @@ i.renk{display:inline-block;width:34px;height:12px;border-radius:6px;border:1px 
 label{display:block;font-weight:600;margin-top:10px}
 input,select,textarea{width:100%;padding:9px;border:1px solid var(--cizgi);border-radius:6px;font:inherit;background:#fff;color:var(--yazi)}
 output{display:block;font:800 1.5rem Montserrat,sans-serif;color:var(--kirmizi);margin-top:14px}
-#yonetim{display:none}#yonetim.acik{display:block}
+#yonetim,#giris{display:none}#yonetim.acik,#giris.acik{display:block}#giris{max-width:420px}
 footer{background:var(--koyu);color:#fff;text-align:center;padding:24px}footer a{color:#fff}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5a300}
 </style>
@@ -43,10 +43,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5a3
 
 <section id="duyurular"><h2>Duyurular</h2><div id="liste"></div></section>
 
+<section id="giris" class="kart"><form id="girisform"><h2>Yönetici girişi</h2><label>Şifre<input name="sifre" type="password" required autocomplete="current-password"></label><button class="btn">Giriş yap</button><p id="hata" role="alert"></p></form></section>
+
 <section id="yonetim" class="kart"><h2>Site yönetimi</h2>
 <p>Burada yaptığınız değişiklikler yalnızca bu tarayıcıda görünür. Herkesin görmesi için “Güncel siteyi indir” düğmesine basıp inen dosyayı sunucunuza yükleyin.</p>
 <div class="izgara"><form id="ekle"><h3>Yeni duyuru</h3><label>Başlık<input name="baslik" required></label><label>Tarih<input name="tarih" type="date" required></label><label>Metin<textarea name="metin" rows="4" required></textarea></label><button class="btn">Duyuruyu ekle</button></form>
 <form id="bilgi"><h3>İletişim bilgileri</h3><label>Adres<input name="adres"></label><label>Telefon<input name="tel"></label><label>E-posta<input name="eposta" type="email"></label><label>Çalışma saatleri<input name="saat"></label><button class="btn">Bilgileri kaydet</button></form></div>
+<form id="sifreform" style="max-width:420px;margin-top:24px"><h3>Şifreyi değiştir</h3><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">Şifreyi kaydet</button></form>
+<button class="btn" id="cikis">Çıkış yap</button>
 <button class="btn" id="indir">Güncel siteyi indir</button><p id="durum" role="status"></p></section>
 
 <section id="teknik"><h2>Teknik bilgiler</h2><div class="izgara">
@@ -67,12 +71,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f5a3
 <section id="iletisim"><h2>İletişim</h2><div class="kart" id="irtibat"></div></section>
 <footer>Enerji ve Otomasyon, Magic Your Edu<br><a href="#yonetim">Yönetim paneli</a></footer>
 
-<script type="application/json" id="veri">{"surum":0,"duyurular":[{"baslik":"Web sitemiz yayında","tarih":"2026-12-26","metin":"Duyurularımızı artık buradan takip edebilirsiniz."}],"iletisim":{"adres":"Adresinizi yazın","tel":"Telefon numaranız","eposta":"ornek@eposta.com","saat":"Hafta içi 09.00 – 17.00"}}</script>
+<script type="application/json" id="veri">{"surum":0,"sifre":"0d78adda75a58a9091cbfa24d4fc3a8f1bb0f8a663ef1f73c0185f2b57652989","duyurular":[{"baslik":"Web sitemiz yayında","tarih":"2026-12-26","metin":"Duyurularımızı artık buradan takip edebilirsiniz."}],"iletisim":{"adres":"Adresinizi yazın","tel":"Telefon numaranız","eposta":"ornek@eposta.com","saat":"Hafta içi 09.00 – 17.00"}}</script>
 <script>
 const KAYNAK='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const $=s=>document.querySelector(s);
 let veri=JSON.parse($('#veri').textContent);
-try{const t=JSON.parse(localStorage.getItem('eo_taslak'));if(t&&t.surum>veri.surum)veri=t}catch(e){}
+try{const t=JSON.parse(localStorage.getItem('eo_taslak'));if(t&&t.surum>veri.surum)veri={sifre:veri.sifre,...t}}catch(e){}
 function el(tag,yazi,ust){const e=document.createElement(tag);e.textContent=yazi;ust.append(e);return e}
 function ciz(){
   const L=$('#liste');L.textContent='';
@@ -94,8 +98,18 @@ $('#indir').onclick=()=>{
   const html=KAYNAK.replace(/(<script type="application\/json" id="veri">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='index.html';a.click();
 };
-function panel(){const acik=location.hash==='#yonetim';$('#yonetim').classList.toggle('acik',acik);
-  if(acik){for(const k in veri.iletisim)$('#bilgi').elements[k].value=veri.iletisim[k]}ciz();if(acik)$('#yonetim').scrollIntoView()}
+let girildi=false;
+async function ozet(m){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function panel(){const istek=location.hash==='#yonetim';
+  $('#yonetim').classList.toggle('acik',istek&&girildi);$('#giris').classList.toggle('acik',istek&&!girildi);
+  if(istek&&girildi)for(const k in veri.iletisim)$('#bilgi').elements[k].value=veri.iletisim[k];
+  ciz();if(istek)$(girildi?'#yonetim':'#giris').scrollIntoView()}
+$('#girisform').onsubmit=async e=>{e.preventDefault();const f=e.target;
+  try{if(await ozet(f.sifre.value)!==veri.sifre){$('#hata').textContent='Şifre yanlış, tekrar deneyin.';return}}
+  catch(x){$('#hata').textContent='Giriş için siteyi https adresinden veya güncel bir tarayıcıda açın.';return}
+  girildi=true;f.reset();$('#hata').textContent='';panel()};
+$('#sifreform').onsubmit=async e=>{e.preventDefault();const f=e.target;veri.sifre=await ozet(f.yeni.value);f.reset();kaydet('Şifre değiştirildi. Yayındaki sitede geçerli olması için siteyi indirip yükleyin.')};
+$('#cikis').onclick=()=>{girildi=false;$('#durum').textContent='';location.hash='duyurular'};
 addEventListener('hashchange',panel);
 function hesap(){
   const o=$('#ohm'),v=+o.v.value,r=+o.r.value,f=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2});
