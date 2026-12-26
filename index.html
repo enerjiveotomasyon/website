@@ -56,6 +56,22 @@ h2::after{content:"";display:block;width:56px;height:5px;border-radius:3px;backg
 #yukari{position:fixed;right:18px;bottom:18px;z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:var(--kirmizi);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 8px 20px #0004;opacity:0;visibility:hidden;transition:.3s}
 #yukari.gorun{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* mobil düzen */
+nav{flex-wrap:nowrap;gap:12px}
+nav .marka{min-width:0}nav .marka img{flex:none}
+#menu{position:static;margin-left:auto;flex:none}
+#menu div{top:100%;right:5%;max-width:90vw;max-height:75vh;overflow-y:auto}
+h1,h2,h3,p,.btn,td{overflow-wrap:anywhere}
+@media(max-width:600px){
+nav{padding:8px 14px}nav b{font-size:.95rem;line-height:1.25}
+#menu div{left:10px;right:10px;max-width:none}
+header{min-height:0;padding:32px 18px 40px;gap:20px;text-align:center}
+header>img{width:min(250px,70vw)}
+h1{font-size:1.8rem}h2{font-size:1.5rem}
+section{padding:36px 14px}
+.kart{padding:16px}.duyuru{padding:14px 16px}
+#kutular .kart:hover,#teknik .kart:hover,.duyuru:hover{transform:none}
+}
 </style>
 </head>
 <body>
