@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5f4a"><title>Devamsızlık Takip</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--tx:#1c2420;--mu:#66726b;--ac:#1f5f4a;--ac2:#e3efe9;--rd:#c8382c;--rd2:#fbe4e1;--bd:#dde3de;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mu:#9aa8a0;--ac:#5fbf9a;--ac2:#23352d;--rd:#ff7b6e;--rd2:#412622;--bd:#2c3832;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mu:#9aa8a0;--ac:#5fbf9a;--ac2:#23352d;--rd:#ff7b6e;--rd2:#412622;--bd:#2c3832;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 12px}h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:8px}
+button{padding:11px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);font:inherit;font-weight:600}
+button.g{background:var(--ac2);color:var(--ac)}button.d{background:var(--rd2);color:var(--rd)}
+.mu{color:var(--mu);font-size:14px}.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}.it:last-child{border:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border-radius:0;background:none;color:var(--mu);padding:14px 2px;font-size:14px}nav button.on{color:var(--ac);box-shadow:inset 0 3px var(--ac)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal b{font-size:13px;color:var(--mu)}
+.cal button{padding:0;height:44px;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:500}.cal button.cy{background:#c8382c;color:#fff;border-color:#c8382c}.cal button.cr{background:#b86e00;color:#fff;border-color:#b86e00}.cal button.co{background:#2f6fb5;color:#fff;border-color:#2f6fb5}.cal button.ci{background:#1f7a56;color:#fff;border-color:#1f7a56}.cal small{display:block;font-size:13px;line-height:1;font-weight:700}.cal button.we{color:var(--mu)}
+.rep{page-break-after:always}
+@media print{nav,.np{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+</style></head><body><main id="m"></main>
+<nav><button data-t="b">İşletmeler</button><button data-t="s">Öğrenciler</button><button data-t="c">Devamsızlık</button><button data-t="r">Rapor</button><button data-t="y">Yedek</button></nav>
+<script>
+let S={b:[],s:[],a:{}};
+try{const x=JSON.parse(localStorage.getItem('dt')||'null');if(x)S=x}catch(e){}
+const mig=()=>{for(const k in S.a)if(Array.isArray(S.a[k])){const o={};S.a[k].forEach(d=>o[d]='y');S.a[k]=o}};mig();
+const save=()=>{try{localStorage.setItem('dt',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9),p2=n=>String(n).padStart(2,'0');
+const now=new Date();let tab='b',sid='',mon=now.getFullYear()+'-'+p2(now.getMonth()+1),rsid='all',bid='',out='',bk='';
+const bn=id=>(S.b.find(b=>b.id==id)||{name:'—'}).name;
+const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'});
+const mt=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const LB={y:'Devamsız',r:'Raporlu',o:'Okulda',i:'İşletmede'};
+const cnt=(A,m)=>{const c={y:0,r:0,o:0,i:0};for(const k in A)if(k.startsWith(m)&&c[A[k]]!=null)c[A[k]]++;return c};
+const sum=c=>Object.keys(LB).map(k=>`${LB[k]} (${k}): <b>${c[k]}</b> gün`).join('<br>');
+const sumt=c=>Object.keys(LB).map(k=>`${LB[k]} (${k}): ${c[k]} gün`).join('\n');
+const sopts=(sel,all)=>(all?`<option value="all">Tüm öğrenciler</option>`:'')+S.s.slice().sort((a,b)=>a.name.localeCompare(b.name,'tr')).map(s=>`<option value="${s.id}" ${s.id==sel?'selected':''}>${esc(s.name)} (${esc(bn(s.bid))})</option>`).join('');
+function view(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
+ let h='';
+ if(tab=='b'){h=`<h1>İşletmeler</h1><div class="card"><input id="bi" placeholder="İşletme adı"><button onclick="addB()">İşletme ekle</button></div>`+
+  (S.b.length?`<div class="card">`+S.b.map(b=>`<div class="it"><div>${esc(b.name)}<div class="mu">${S.s.filter(s=>s.bid==b.id).length} öğrenci</div></div><button class="d" onclick="delB('${b.id}')">Sil</button></div>`).join('')+`</div>`:`<p class="mu">Henüz işletme yok. Yukarıdan ilk işletmeyi ekleyin.</p>`)}
+ if(tab=='s'){h=`<h1>Öğrenciler</h1>`+(S.b.length?`<div class="card"><select id="sb">${S.b.map(b=>`<option value="${b.id}" ${b.id==bid?'selected':''}>${esc(b.name)}</option>`).join('')}</select><input id="si" placeholder="Öğrenci adı soyadı"><button onclick="addS()">Öğrenci ekle</button></div>`:`<p class="mu">Önce İşletmeler sekmesinden bir işletme ekleyin.</p>`)+
+  S.b.map(b=>{const l=S.s.filter(s=>s.bid==b.id);return l.length?`<h2>${esc(b.name)}</h2><div class="card">`+l.map(s=>`<div class="it"><span>${esc(s.name)}</span><span class="row"><button class="g" onclick="sid='${s.id}';tab='c';view()">Takvim</button><button class="d" onclick="delS('${s.id}')">Sil</button></span></div>`).join('')+`</div>`:''}).join('')}
+ if(tab=='c'){h=`<h1>Devamsızlık işaretle</h1>`;
+  if(!S.s.length)h+=`<p class="mu">Önce öğrenci ekleyin.</p>`;else{
+  if(!sid||!S.s.find(s=>s.id==sid))sid=S.s[0].id;
+  const [y,m]=mon.split('-').map(Number),f=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate(),A=S.a[sid]||{};
+  h+=`<select onchange="sid=this.value;view()">${sopts(sid)}</select><div class="row"><button class="g" onclick="mv(-1)">‹</button><b style="text-align:center">${mt(mon)}</b><button class="g" onclick="mv(1)">›</button></div><br><div class="cal">`+['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(f);
+  for(let d=1;d<=n;d++){const k=mon+'-'+p2(d),w=(f+d-1)%7>4;h+=`<button class="${A[k]?'c'+A[k]:w?'we':''}" onclick="tg('${k}')">${d}${A[k]?`<small>${A[k]}</small>`:''}</button>`}
+  h+=`</div><p class="mu">Güne dokundukça sırayla <b>y</b> (devamsız), <b>r</b> (raporlu), <b>o</b> (okulda), <b>i</b> (işletmede) yazar; beşinci dokunuşta işaret silinir.</p><div class="card">${sum(cnt(A,mon))}</div>`}}
+ if(tab=='r'){h=`<h1>Aylık rapor</h1><div class="card np"><input type="month" id="rm" value="${mon}" onchange="mon=this.value"><select id="rs">${sopts(rsid,1)}</select><button onclick="rsid=document.getElementById('rs').value;mon=document.getElementById('rm').value||mon;out=gen();view()">Rapor oluştur</button></div>`+(out?`<div class="row np"><button onclick="window.print()">Yazdır / PDF</button><button class="g" onclick="cp()">Metni kopyala</button></div><br>`+out:'')}
+ if(tab=='y'){h=`<h1>Yedek</h1><p class="mu">Veriler yalnızca bu tarayıcıda saklanır. Telefon değiştirmeden veya tarayıcı verisini silmeden önce yedek alın.</p><textarea id="bt" rows="8" placeholder="Yedek metni">${esc(bk)}</textarea><div class="row"><button onclick="bk=JSON.stringify(S);view();cp2()">Yedek oluştur</button><button class="g" onclick="rest()">Yedeği yükle</button></div>`}
+ document.getElementById('m').innerHTML=h}
+function addB(){const v=document.getElementById('bi').value.trim();if(!v)return;S.b.push({id:uid(),name:v});save();view()}
+function delB(i){if(!confirm('İşletme ve bağlı öğrencilerin kayıtları silinsin mi?'))return;S.s.filter(s=>s.bid==i).forEach(s=>delete S.a[s.id]);S.s=S.s.filter(s=>s.bid!=i);S.b=S.b.filter(b=>b.id!=i);save();view()}
+function addS(){const v=document.getElementById('si').value.trim();bid=document.getElementById('sb').value;if(!v)return;S.s.push({id:uid(),name:v,bid});save();view()}
+function delS(i){if(!confirm('Öğrenci ve devamsızlık kayıtları silinsin mi?'))return;delete S.a[i];S.s=S.s.filter(s=>s.id!=i);save();view()}
+function mv(d){let[y,m]=mon.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}mon=y+'-'+p2(m);view()}
+function tg(k){const A=S.a[sid]=S.a[sid]||{},o=['y','r','o','i'],i=o.indexOf(A[k]);if(i==3)delete A[k];else A[k]=o[i+1];save();view()}
+function gen(){const L=rsid=='all'?S.s:S.s.filter(s=>s.id==rsid);
+ return L.map(s=>{const A=S.a[s.id]||{},D=Object.keys(A).filter(x=>x.startsWith(mon)).sort();return `<div class="card rep"><h2>${esc(s.name)}</h2><div class="mu">İşletme: ${esc(bn(s.bid))}<br>Dönem: ${mt(mon)}</div><p>${sum(cnt(A,mon))}</p>`+(D.length?'<ul>'+D.map(d=>`<li>${fd(d)} – <b>${A[d]}</b> (${LB[A[d]]})</li>`).join('')+'</ul>':'<p>Bu ay kayıt yok.</p>')+`</div>`}).join('')||'<p class="mu">Öğrenci yok.</p>'}
+function txt(){const L=rsid=='all'?S.s:S.s.filter(s=>s.id==rsid);return L.map(s=>{const A=S.a[s.id]||{},D=Object.keys(A).filter(x=>x.startsWith(mon)).sort();return `${s.name} – ${bn(s.bid)} – ${mt(mon)}\n${sumt(cnt(A,mon))}\n`+D.map(d=>'• '+fd(d)+' – '+A[d]).join('\n')}).join('\n\n')}
+function cp(){try{navigator.clipboard.writeText(txt()).then(()=>alert('Kopyalandı'),()=>alert('Kopyalanamadı'))}catch(e){alert('Kopyalanamadı')}}
+function cp2(){const t=document.getElementById('bt');t.select();try{navigator.clipboard.writeText(bk)}catch(e){}}
+function rest(){try{const x=JSON.parse(document.getElementById('bt').value);if(!x.b||!x.s||!x.a)throw 0;if(!confirm('Mevcut veriler yedekle değiştirilecek. Devam edilsin mi?'))return;S=x;mig();save();alert('Yedek yüklendi');view()}catch(e){alert('Yedek metni geçersiz.')}}
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;view()}};
+view();
+</script></body></html>
