@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soyağacı</title>
+<meta name="claude:search" content="Soyağacı: aile üyelerini ekleyip kuşak kuşak, dallanan çizgilerle gösteren geleneksel görünümlü aile ağacı uygulaması. Kişiye dokununca fotoğraf, adres, telefon, doğum tarihi, meslek ve evlilik tarihi görülür; amca, dayı, dede, babaanne gibi akrabalık adları otomatik verilir. Doğum ve ölüm yıl dönümü hatırlatır, ağaç PDF olarak kaydedilir. Çınar ağacı logosu vardır.">
+<style>
+:root{--bg:#ead9b1;--card:#fbf4de;--tx:#3a2a17;--mu:#7a6445;--ac:#5a3516;--gd:#b08a3e;--bd:#a98a52;--hd:#4a2c14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2a2016;--card:#3a2d1f;--tx:#f0e3c4;--mu:#bfa878;--ac:#d6a85a;--gd:#d6a85a;--bd:#8a6d3b;--hd:#1d150d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2a2016;--card:#3a2d1f;--tx:#f0e3c4;--mu:#bfa878;--ac:#d6a85a;--gd:#d6a85a;--bd:#8a6d3b;--hd:#1d150d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px Georgia,'Times New Roman',serif;display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
+header,#tb{flex-shrink:0}#bn{max-height:22vh;overflow:auto}#tr{flex:1;min-height:0}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--hd);color:#e8c878;border-bottom:4px double var(--gd)}
+header h1{font-size:24px;margin:0;flex:1;letter-spacing:2px;font-weight:normal}
+button{font:inherit;border:1px solid var(--gd);border-radius:6px;padding:8px 14px;background:var(--ac);color:#f6e6b8}
+:root[data-theme="dark"] button,:root:not([data-theme="light"]) button{}
+button.g{background:transparent;color:var(--ac);border-color:var(--bd)}
+header button{background:var(--gd);color:#2a1a0a}
+button.r{background:#8f2f22;color:#fff}
+#tb{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}.z{padding:6px 11px}
+main{padding:8px 12px;flex:1;min-height:0;display:flex;flex-direction:column}
+#vw{overflow:auto;height:100%;border:4px double var(--bd);border-radius:4px;cursor:grab;touch-action:pan-x pan-y;background:radial-gradient(ellipse at center,var(--card) 0,var(--bg) 120%)}
+#cv{position:relative}#cv svg{position:absolute;left:0;top:0;pointer-events:none}
+.p{position:absolute;width:132px;height:120px;box-sizing:border-box;overflow:hidden;background:var(--card);border:3px double var(--bd);border-radius:8px;padding:6px 4px;text-align:center;box-shadow:0 2px 5px #0004}
+.p.me{border-color:var(--gd);box-shadow:0 0 0 2px var(--gd)}
+.p b,.p small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p b{font-size:14px}.p small{font-size:12px;color:var(--mu);font-style:italic}
+.ph{display:block;width:42px;height:50px;border-radius:50%;object-fit:cover;margin:0 auto 3px;border:2px solid var(--gd);box-sizing:border-box}
+.ph.n{display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-style:normal}
+.m .ph.n{background:#3f5f86}.f .ph.n{background:#8c3f5c}
+.ph.big{width:84px;height:100px;font-size:34px}
+.ban{background:var(--card);border-left:4px solid var(--gd);padding:8px 12px;margin-bottom:8px;border-radius:4px;font-size:14px}
+#ov{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center}
+#sh{background:var(--bg);border:4px double var(--bd);width:100%;max-width:720px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+label{display:block;font-size:13px;color:var(--mu);margin-top:8px}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+.bt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#ts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--hd);color:#e8c878;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+</style></head><body>
+<header>
+<svg width="40" height="40" viewBox="0 0 64 64" aria-label="Çınar"><path d="M28 62h8V38l10-9-3-3-7 6V22l8-8-3-3-5 5V8h-4v8l-5-5-3 3 8 8v10l-7-6-3 3 10 9z" fill="#8a5a2b"/><g fill="#4f9a5b"><circle cx="32" cy="14" r="11"/><circle cx="17" cy="22" r="10"/><circle cx="47" cy="22" r="10"/><circle cx="23" cy="32" r="9"/><circle cx="41" cy="32" r="9"/></g></svg>
+<h1>Soyağacı</h1><button id="ad">+ Ekle</button>
+</header>
+<div id="tb"><button class="g z" id="zo">−</button><button class="g z" id="zi">+</button><button class="g z" id="ft">⤢ Sığdır</button><button class="g z" id="nb">🔔 Bildirim</button><button class="g z" id="pf">📄 PDF</button><button class="g z" id="bk">💾 Yedekle</button><button class="g z" id="yk">📂 Yükle</button><input id="ld" type="file" accept=".json,application/json" hidden></div>
+<main><div id="bn"></div><div id="tr"></div></main>
+<div id="ov"><div id="sh"></div></div><div id="ts"></div>
+<script>
+const K='soyagaci';let P=[],TP='',LAY=null,ZM=1,FD=1,MV=0;
+try{P=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){P=[]}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){tm('Kayıt için yer yetersiz olabilir.')}pushEvents()};
+function pushEvents(){}
+function out(name,blob){return new Promise(res=>{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);res(1)})}
+const $=i=>document.getElementById(i),B=id=>P.find(p=>p.id==id);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const me=()=>P.find(p=>p.me);
+const kids=p=>P.filter(c=>c.father==p.id||c.mother==p.id);
+const tm=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(tm.t);tm.t=setTimeout(()=>e.style.display='none',3500)};
+function fix(){P.forEach(p=>{const s=B(p.spouse);if(s&&!s.spouse)s.spouse=p.id;
+if(p.father&&p.mother){const a=B(p.father),b=B(p.mother);if(a&&b&&!a.spouse&&!b.spouse){a.spouse=b.id;b.spouse=a.id}}});
+P.forEach(p=>{const s=B(p.spouse);if(!s)return;P.forEach(c=>{if(p.g=='E'&&s.g=='K'&&c.father==p.id&&!c.mother)c.mother=s.id;if(p.g=='K'&&s.g=='E'&&c.mother==p.id&&!c.father)c.father=s.id})})}
+function nb(p){const r=[];[['F',B(p.father)],['M',B(p.mother)],['S',B(p.spouse)]].forEach(([t,q])=>q&&r.push([t,q]));kids(p).forEach(c=>r.push(['C',c]));return r}
+function walk(){const m=me();if(!m)return{};const R={[m.id]:{s:'',l:0}},q=[m];while(q.length){const p=q.shift();for(const[t,c]of nb(p)){if(R[c.id])continue;R[c.id]={s:R[p.id].s+t,l:R[p.id].l+(t=='F'||t=='M'?-1:t=='C'?1:0)};q.push(c)}}return R}
+function lab(p,s){if(p.me)return'Ben';const m=me()||{},e=p.g=='E',mg=m.g,x=(a,b)=>e?a:b;
+const T={F:'Baba',M:'Anne',S:'Eş',C:x('Oğul','Kız'),FF:'Dede',MF:'Dede',FM:'Babaanne',MM:'Anneanne',FFS:'Babaanne',MFS:'Anneanne',FMS:'Dede',MMS:'Dede',CC:'Torun',CCC:'Torunun çocuğu',SF:'Kayınpeder',SM:'Kayınvalide',CS:x('Damat','Gelin'),CSF:'Dünür',CSM:'Dünür'};
+if(T[s])return T[s];
+if(/^[FM]C$/.test(s)){if(m.birth&&p.birth&&p.birth<m.birth)return x('Ağabey','Abla');return x('Erkek kardeş','Kız kardeş')}
+if(/^F[FM]C$/.test(s))return x('Amca','Hala');
+if(/^M[FM]C$/.test(s))return x('Dayı','Teyze');
+if(/^[FM][FM][FM]$/.test(s))return x('Büyükbaba','Büyükanne');
+if(/^[FM]{4,}$/.test(s))return'Ata';
+if(/^[FM][FM][FM]C$/.test(s))return x('Büyük amca/dayı','Büyük hala/teyze');
+if(/^[FM]CC$/.test(s)||/^S[FM]CC$/.test(s))return'Yeğen';
+if(/^[FM][FM]CC$/.test(s))return'Kuzen';
+if(/^[FM]CS$/.test(s)||/^[FM][FM]CS$/.test(s))return x('Enişte','Yenge');
+if(/^S[FM]C$/.test(s))return mg=='K'?x('Kayınbirader','Görümce'):x('Kayınbirader','Baldız');
+if(/^S[FM]CS$/.test(s))return mg=='E'&&e?'Bacanak':mg=='K'&&!e?'Elti':'Akraba';
+if(/^[FM]CCS$/.test(s))return x('Yeğenin eşi','Yeğenin eşi');
+return'Akraba'}
+const yr=d=>d?d.slice(0,4):'';
+const phh=p=>p.photo?`<img class="ph" src="${p.photo}" alt="">`:`<span class="ph n">${E((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+function draw(){const m=me(),t=$('tr');
+if(!m){t.innerHTML='<p>Başlamak için kendinizi ekleyin.</p>';return}
+const R=walk(),W=132,H=120,CG=14,UG=26,VG=64,o=$('vw'),sl=o?o.scrollLeft:0,st=o?o.scrollTop:0;
+const gs=a=>a.g=='E'?0:1,U=[],uo={};
+P.filter(p=>R[p.id]).sort((a,b)=>gs(a)-gs(b)).forEach(p=>{if(uo[p.id])return;const s=B(p.spouse);const u={m:(s&&R[s.id]&&!uo[s.id])?[p,s].sort((a,b)=>gs(a)-gs(b)):[p],c:[],pu:[],l:R[p.id].l};u.d=Math.min(...u.m.map(x=>R[x.id].s.length));u.m.forEach(x=>uo[x.id]=u);U.push(u)});
+U.forEach(u=>{u.m.forEach(x=>[x.father,x.mother].forEach(i=>{const q=uo[i];if(q&&q!==u&&!u.pu.includes(q))u.pu.push(q)}));
+const pm=[...u.m].sort((a,b)=>R[a.id].s.length-R[b.id].s.length).find(x=>uo[x.father]||uo[x.mother]);u.par=pm?(uo[pm.father]||uo[pm.mother]):null;if(u.par===u)u.par=null});
+U.forEach(u=>u.par&&u.par.c.push(u));
+const bd=u=>u.m.map(x=>x.birth).filter(Boolean).sort()[0]||'9999';
+U.forEach(u=>u.c.sort((a,b)=>(a.pu.length>1)-(b.pu.length>1)||bd(a).localeCompare(bd(b))));
+const uw=u=>u.m.length*W+(u.m.length-1)*CG;
+const kw=u=>u.c.reduce((s,c)=>s+c._w,0)+Math.max(0,u.c.length-1)*UG;
+const tw=u=>{u.c.forEach(tw);u._w=Math.max(uw(u),kw(u))};
+const pl=(u,x)=>{u.x=x+(u._w-uw(u))/2;let cx=x+(u._w-kw(u))/2;u.c.forEach(c=>{pl(c,cx);cx+=c._w+UG})};
+const rs=U.filter(u=>!u.par).sort((a,b)=>a.l-b.l||a.d-b.d),roots=[],seen=new Set();
+const sub=u=>{const o=[u];u.c.forEach(c=>o.push(...sub(c)));return o};
+const add=u=>{if(seen.has(u))return;seen.add(u);roots.push(u);sub(u).forEach(v=>v.pu.forEach(q=>{if(!q.par)add(q)}))};
+rs.forEach(add);
+let X=10;roots.forEach(tw);roots.forEach(u=>{pl(u,X);X+=u._w+UG*2});
+const mn=Math.min(...U.map(u=>u.l));let MY=0;
+U.forEach(u=>{u.y=(u.l-mn)*(H+VG)+10;MY=Math.max(MY,u.y+H+20)});
+const cxm=(u,x)=>u.x+u.m.indexOf(x)*(W+CG)+W/2;
+let ln='',cd='',mex=0;const SG=[],MR=[],CD=[];
+const seg=(a,b,c,d)=>{SG.push([a,b,c,d]);ln+=`<path d="M${a} ${b}L${c} ${d}"/>`};
+U.forEach(q=>{const T=[];U.forEach(u=>{if(u.pu.includes(q))u.m.forEach(x=>{if(q.m.some(z=>z.id==x.father||z.id==x.mother))T.push([cxm(u,x),u.y])})});
+const px=q.x+uw(q)/2,sy=q.m.length>1?q.y+H/2:q.y+H,by=q.y+H+VG/2,ts=T.filter(t=>t[1]>by);if(!ts.length)return;
+const xs=ts.map(t=>t[0]).concat(px);seg(px,sy,px,by);if(Math.min(...xs)<Math.max(...xs))seg(Math.min(...xs),by,Math.max(...xs),by);ts.forEach(t=>seg(t[0],by,t[0],t[1]))});
+U.forEach(u=>{if(u.m.length>1){MR.push([u.x+W,u.y+H/2,u.x+W+CG]);ln+=`<path d="M${u.x+W} ${u.y+H/2}H${u.x+W+CG}" style="stroke-width:5"/>`}
+u.m.forEach((p,i)=>{const x=u.x+i*(W+CG),lb=lab(p,R[p.id].s);if(p.me)mex=x+W/2;CD.push({x,y:u.y,p,lb});cd+=`<div class="p ${p.g=='E'?'m':'f'} ${p.me?'me':''}" style="left:${x}px;top:${u.y}px" onclick="tap('${p.id}')">${phh(p)}<b>${E(p.name)}</b><small>${E(lb)}</small>${p.birth||p.death?'<small>'+yr(p.birth)+(p.death?' – '+yr(p.death):'')+'</small>':''}</div>`})});
+LAY={W,H,X,MY,VG,SG,MR,CD};
+t.innerHTML=`<div id="vw"><div id="cv" style="width:${X}px;height:${MY}px;zoom:${ZM}"><svg width="${X}" height="${MY}" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ac);stroke-width:3">${ln}</svg>${cd}</div></div>`;
+const v=$('vw');if(FD){FD=0;v.scrollLeft=mex*ZM-v.clientWidth/2}else{v.scrollLeft=sl;v.scrollTop=st}
+let pd=0,pz=1;const hd=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+v.addEventListener('touchstart',e=>{if(e.touches.length==2){pd=hd(e);pz=ZM;MV=1}},{passive:true});
+v.addEventListener('touchmove',e=>{if(e.touches.length!=2||!pd)return;e.preventDefault();const a=e.touches[0],b=e.touches[1],r=v.getBoundingClientRect(),cx=(a.clientX+b.clientX)/2-r.left,cy=(a.clientY+b.clientY)/2-r.top,z=Math.max(.04,Math.min(2,pz*hd(e)/pd)),px=(v.scrollLeft+cx)/ZM,py=(v.scrollTop+cy)/ZM;ZM=z;$('cv').style.zoom=z;v.scrollLeft=px*z-cx;v.scrollTop=py*z-cy},{passive:false});
+v.addEventListener('touchend',e=>{if(e.touches.length<2){pd=0;setTimeout(()=>MV=0,150)}});
+let dx,dy,sx,sy,dn=0;v.onpointerdown=e=>{if(e.pointerType!='mouse')return;dn=1;dx=e.clientX;dy=e.clientY;sx=v.scrollLeft;sy=v.scrollTop;MV=0};
+v.onpointermove=e=>{if(!dn)return;const a=e.clientX-dx,b=e.clientY-dy;if(Math.abs(a)+Math.abs(b)>5)MV=1;v.scrollLeft=sx-a;v.scrollTop=sy-b};
+v.onpointerup=v.onpointerleave=()=>{dn=0;setTimeout(()=>MV=0,50)}}
+const tap=id=>{if(!MV)op(id)};
+$('zi').onclick=()=>{ZM=Math.min(2,ZM*1.25);draw()};$('zo').onclick=()=>{ZM=Math.max(.04,ZM/1.25);draw()};
+$('ft').onclick=()=>{if(!LAY)return;const v=$('vw');ZM=Math.min(1,v.clientWidth/(LAY.X+10),v.clientHeight/(LAY.MY+10));draw();const w=$('vw');w.scrollLeft=0;w.scrollTop=0};
+const pvu=()=>{$('pv').innerHTML=TP?`<img class="ph big" src="${TP}" alt="">`:'<span class="ph big n" style="background:var(--mu)">+</span>'};
+function ph(f){if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,260/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);TP=c.toDataURL('image/jpeg',.8);pvu()};i.src=r.result};r.readAsDataURL(f)}
+function op(id){const p=B(id);if(!p)return;const R=walk();TP=p.photo||'';
+$('sh').innerHTML=`<b style="font-size:18px">${E(p.name)}</b> <small>${E(lab(p,(R[p.id]||{s:''}).s))}</small>
+<div style="text-align:center;margin-top:8px"><div id="pv"></div><div class="bt" style="justify-content:center"><button class="g" onclick="$('cam').click()">📷 Kamera</button><button class="g" onclick="$('gal').click()">🖼️ Galeri</button><button class="g" onclick="TP='';pvu()">Kaldır</button></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden></div>
+<label>Ad Soyad</label><input id="n" value="${E(p.name)}"><label>Cinsiyet</label><select id="g"><option value="E" ${p.g=='E'?'selected':''}>Erkek</option><option value="K" ${p.g=='K'?'selected':''}>Kadın</option></select>
+<label>Doğum tarihi</label><input id="b" type="date" value="${p.birth||''}"><label>Ölüm tarihi</label><input id="d" type="date" value="${p.death||''}">
+<label>Telefon</label><input id="t" type="tel" value="${E(p.tel)}"><label>Adres</label><input id="a" value="${E(p.adr)}"><label>Meslek</label><input id="j" value="${E(p.job)}"><label>Evlilik tarihi</label><input id="e" type="date" value="${p.mar||''}">
+<div class="bt"><button onclick="sp('${p.id}')">Kaydet</button><button class="g" onclick="cl()">Kapat</button>${p.me?'':`<button class="r" id="dl" onclick="dl('${p.id}')">Sil</button>`}</div>
+<hr style="border-color:var(--bd);margin:16px 0"><b>Bu kişiye akraba ekle</b><label>İlişki</label><select id="rl"><option value="F">Baba</option><option value="M">Anne</option><option value="S">Eş</option><option value="CE">Oğul</option><option value="CK">Kız çocuk</option><option value="BE">Erkek kardeş</option><option value="BK">Kız kardeş</option></select>
+<label>Ad Soyad</label><input id="rn"><div id="ms" style="color:#b3402f;margin-top:6px"></div><div class="bt"><button onclick="ar('${p.id}')">Ekle</button></div>`;
+pvu();$('cam').onchange=$('gal').onchange=e=>ph(e.target.files[0]);$('ov').style.display='flex'}
+const cl=()=>{$('ov').style.display='none';draw()};
+function sp(id){const p=B(id);Object.assign(p,{name:$('n').value||p.name,g:$('g').value,birth:$('b').value,death:$('d').value,tel:$('t').value,adr:$('a').value,job:$('j').value,mar:$('e').value,photo:TP});if(!TP)delete p.photo;fix();sv();cl();notif()}
+function dl(id){const b=$('dl');if(b.dataset.s!=1){b.dataset.s=1;b.textContent='Emin misin? Tekrar dokun';return}
+P=P.filter(p=>p.id!=id);P.forEach(p=>{['father','mother','spouse'].forEach(k=>{if(p[k]==id)delete p[k]})});sv();cl()}
+function ar(id){const b=B(id),r=$('rl').value,nm=$('rn').value.trim(),ms=$('ms');if(!nm){ms.textContent='Ad yazın.';return}
+const n={id:'p'+Date.now(),name:nm,g:'E'};
+if(r=='F'||r=='M'){const k=r=='F'?'father':'mother';if(b[k]){ms.textContent='Zaten var.';return}n.g=r=='F'?'E':'K';b[k]=n.id;const o=B(b[r=='F'?'mother':'father']);if(o&&!o.spouse){n.spouse=o.id;o.spouse=n.id}}
+else if(r=='S'){if(B(b.spouse)){ms.textContent='Eşi zaten var.';return}n.g=b.g=='E'?'K':'E';b.spouse=n.id;n.spouse=b.id}
+else if(r[0]=='C'){n.g=r[1];const o=b.spouse;if(b.g=='E'){n.father=b.id;if(o)n.mother=o}else{n.mother=b.id;if(o)n.father=o}}
+else{if(!b.father&&!b.mother){ms.textContent='Önce bu kişinin anne veya babasını ekleyin.';return}n.g=r[1];n.father=b.father;n.mother=b.mother}
+P.push(n);fix();sv();op(id);draw()}
+$('ad').onclick=()=>{const m=me();if(!m){$('sh').innerHTML='<b>Kendinizi ekleyin</b><label>Ad Soyad</label><input id="n"><label>Cinsiyet</label><select id="g"><option value="E">Erkek</option><option value="K">Kadın</option></select><div class="bt"><button onclick="first()">Başla</button></div>';$('ov').style.display='flex'}else op(m.id)};
+function first(){const n=$('n').value.trim();if(!n)return;P.push({id:'p'+Date.now(),name:n,g:$('g').value,me:true});sv();cl()}
+$('ov').onclick=e=>{if(e.target.id=='ov')cl()};
+function evs(){const o=[],t=new Date();t.setHours(0,0,0,0);
+P.forEach(p=>[['birth','doğum günü'],['death','vefat yıl dönümü']].forEach(([k,w])=>{const d=p[k];if(!d||(k=='birth'&&p.death))return;const y=+d.slice(0,4);let n=new Date(t.getFullYear(),+d.slice(5,7)-1,+d.slice(8,10));if(n<t)n.setFullYear(n.getFullYear()+1);
+o.push({days:Math.round((n-t)/864e5),txt:`${p.name} ${w} — ${n.getFullYear()-y}. yıl (${y})`})}));return o.sort((a,b)=>a.days-b.days)}
+function notif(){const o=evs().filter(x=>x.days<=30);$('bn').innerHTML=o.map(x=>`<div class="ban">${x.days==0?'<b>Bugün:</b> ':x.days+' gün sonra: '}${E(x.txt)}</div>`).join('');
+try{if(window.Notification&&Notification.permission=='granted')o.filter(x=>x.days==0).forEach(x=>new Notification('Soyağacı',{body:x.txt}))}catch(e){}}
+$('nb').onclick=()=>{try{if(window.Notification)Notification.requestPermission().then(p=>{tm(p=='granted'?'Bildirimler açık.':'Bildirim izni verilmedi.')})}catch(e){}};
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const ft=(c,t,m)=>{if(c.measureText(t).width<=m)return t;while(t.length>1&&c.measureText(t+'…').width>m)t=t.slice(0,-1);return t+'…'};
+function mkpdf(jpg,w,h,pw,ph){const en=s=>new TextEncoder().encode(s),parts=[],of=[];let off=0;const add=b=>{parts.push(b);off+=b.length};
+const ob=(n,s)=>{of[n]=off;add(en(n+' 0 obj\n'+s+'\nendobj\n'))};
+add(en('%PDF-1.4\n'));ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ob(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>`);
+of[4]=off;add(en(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`));add(jpg);add(en('\nendstream\nendobj\n'));
+const cs=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;ob(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+const xr=off;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)x+=String(of[i]).padStart(10,'0')+' 00000 n \n';
+add(en(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`));return new Blob(parts,{type:'application/pdf'})}
+async function pdf(){const L=LAY;if(!L){tm('Önce kendinizi ekleyin.');return}
+const{W,H,X,MY,SG,MR,CD}=L,oy=60,w0=X+10,h0=MY+oy+10,s=Math.min(2,8000/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.round(w0*s);cv.height=Math.round(h0*s);const c=cv.getContext('2d');c.scale(s,s);
+c.fillStyle='#f0e2bd';c.fillRect(0,0,w0,h0);c.strokeStyle='#a98a52';c.lineWidth=4;c.strokeRect(3,3,w0-6,h0-6);
+c.fillStyle='#4a2c14';c.font='bold 30px Georgia,serif';c.textAlign='center';c.fillText('Soyağacı',w0/2,42);
+c.strokeStyle='#5a3516';c.lineWidth=3;c.lineCap='round';
+SG.forEach(([a,b,e,f])=>{c.beginPath();c.moveTo(a,b+oy);c.lineTo(e,f+oy);c.stroke()});
+c.lineWidth=5;MR.forEach(([a,b,e])=>{c.beginPath();c.moveTo(a,b+oy);c.lineTo(e,b+oy);c.stroke()});
+for(const k of CD){const p=k.p,x=k.x,y=k.y+oy,cx=x+W/2;
+const im=await new Promise(r=>{if(!p.photo)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=p.photo});
+rr(c,x,y,W,H,8);c.fillStyle='#fbf4de';c.fill();c.strokeStyle='#a98a52';c.lineWidth=3;c.stroke();
+c.save();c.beginPath();c.ellipse(cx,y+36,21,25,0,0,7);c.clip();
+if(im){const sc=Math.max(42/im.width,50/im.height),dw=im.width*sc,dh=im.height*sc;c.drawImage(im,cx-dw/2,y+36-dh/2,dw,dh)}
+else{c.fillStyle=p.g=='E'?'#3f5f86':'#8c3f5c';c.fillRect(cx-21,y+11,42,50);c.fillStyle='#fff';c.font='20px Georgia,serif';c.fillText((p.name||'?').trim().charAt(0).toUpperCase(),cx,y+43)}
+c.restore();c.beginPath();c.ellipse(cx,y+36,21,25,0,0,7);c.strokeStyle='#b08a3e';c.lineWidth=2;c.stroke();
+c.fillStyle='#3a2a17';c.font='bold 13px Georgia,serif';c.fillText(ft(c,p.name,W-12),cx,y+80);
+c.fillStyle='#7a6445';c.font='italic 12px Georgia,serif';c.fillText(ft(c,k.lb,W-12),cx,y+95);
+if(p.birth||p.death){c.font='italic 11px Georgia,serif';c.fillText(yr(p.birth)+(p.death?' – '+yr(p.death):''),cx,y+110)}}
+const b64=cv.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+const blob=mkpdf(jpg,cv.width,cv.height,+(w0*.75).toFixed(1),+(h0*.75).toFixed(1));
+await out('soyagaci.pdf',blob)}
+$('pf').onclick=()=>{tm('PDF hazırlanıyor…');pdf()};
+async function bak(){if(!P.length){tm('Yedeklenecek kişi yok.');return}
+await out('soyagaci-yedek-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({app:'soyagaci',v:1,people:P})],{type:'application/json'}))}
+const sd=s=>typeof s=='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:undefined,ss=(s,n)=>typeof s=='string'&&s?s.slice(0,n):undefined,si=s=>typeof s=='string'&&/^[\w-]{1,40}$/.test(s)?s:undefined;
+function clean(a){const o=[];for(const p of a){if(!p||!si(p.id)||typeof p.name!='string')return null;const q={id:p.id,name:p.name.slice(0,100),g:p.g=='K'?'K':'E'};
+[['father',si],['mother',si],['spouse',si]].forEach(([k,f])=>{const v=f(p[k]);if(v)q[k]=v});
+[['birth',sd],['death',sd],['mar',sd]].forEach(([k,f])=>{const v=f(p[k]);if(v)q[k]=v});
+[['tel',60],['adr',300],['job',100]].forEach(([k,n])=>{const v=ss(p[k],n);if(v)q[k]=v});
+if(typeof p.photo=='string'&&p.photo.length<600000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.photo))q.photo=p.photo;
+if(p.me)q.me=true;o.push(q)}return o.some(p=>p.me)?o:null}
+let PEND=null;
+$('ld').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{let a=null;try{const j=JSON.parse(r.result);a=clean(Array.isArray(j)?j:j.people)}catch(x){}
+if(!a){tm('Bu dosya geçerli bir Soyağacı yedeği değil.');return}
+PEND=a;$('sh').innerHTML=`<b style="font-size:18px">Yedek bulundu</b><p>${a.length} kişi var. ${P.length?'Mevcut ağacın yerine konacak.':'Ağaç yüklenecek.'}</p><div class="bt"><button onclick="yu()">Yükle</button><button class="g" onclick="cl()">Vazgeç</button></div>`;$('ov').style.display='flex'};r.readAsText(f)};
+function yu(){if(!PEND)return;P=PEND;PEND=null;fix();sv();FD=1;cl();notif();tm('Yüklendi.')}
+$('bk').onclick=bak;$('yk').onclick=()=>$('ld').click();
+fix();draw();notif();pushEvents();
+</script></body></html>
