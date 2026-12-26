@@ -93,9 +93,9 @@ section{padding:36px 14px}
 <p>Burada yaptığınız değişiklikler yalnızca bu tarayıcıda görünür. Herkesin görmesi için “Güncel siteyi indir” düğmesine basıp inen dosyayı sunucunuza yükleyin.</p>
 <div class="izgara"><form id="ekle"><h3>Yeni duyuru</h3><label>Başlık<input name="baslik" required=""></label><label>Tarih<input name="tarih" type="date" required=""></label><label>Metin<textarea name="metin" rows="4" required=""></textarea></label><label>Resim (isteğe bağlı)<input name="resim" type="file" accept="image/*"></label><label>Bağlantı adresi (isteğe bağlı)<input name="link" placeholder="https://..."></label><label>Bağlantı yazısı<input name="linkyazi" placeholder="Ayrıntıları gör"></label><button class="btn">Duyuruyu ekle</button></form>
 <form id="bilgi"><h3>İletişim bilgileri</h3><label>E-posta<input name="eposta" type="email"></label><button class="btn">Bilgileri kaydet</button></form></div>
-<div class="izgara" style="margin-top:28px"><form id="kutuform"><h3>Ana başlığı düzenle</h3><label>Kutu<select name="no"></select></label><label>Başlık<input name="baslik" required=""></label><label>Yeni resim<input name="resim" type="file" accept="image/*"></label><button class="btn">Başlığı kaydet</button></form>
+<div class="izgara" style="margin-top:28px"><form id="kutuform"><h3>Ana başlığı düzenle</h3><label>Kutu<select name="no"></select></label><label>Başlık<input name="baslik" required=""></label><label>Yeni resim<input name="resim" type="file" accept="image/*"></label><button class="btn">Başlığı kaydet</button><button class="btn" type="button" id="kutusil">Resmi kaldır</button></form>
 <form id="uygform"><h3>Uygulama ekle</h3><label>Kutu<select name="no"></select></label><label>Uygulama adı<input name="ad" required=""></label><label>HTML dosya adı veya adresi<input name="adres" placeholder="pano-simulatoru.html" required=""></label><button class="btn">Uygulamayı ekle</button></form></div>
-<form id="hakform" style="margin-top:28px"><h3>Hakkımızda</h3><label>Metin<textarea name="metin" rows="6"></textarea></label><label>Fotoğraf ekle (birden fazla seçebilirsiniz)<input name="foto" type="file" accept="image/*" multiple></label><button class="btn">Hakkımızda bölümünü kaydet</button></form>
+<form id="hakform" style="margin-top:28px"><h3>Hakkımızda</h3><label>Metin<textarea name="metin" rows="6"></textarea></label><label>Fotoğraf ekle (birden fazla seçebilirsiniz)<input name="foto" type="file" accept="image/*" multiple></label><div id="hakkucuk" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px"></div><button class="btn">Hakkımızda bölümünü kaydet</button></form>
 <form id="sifreform" style="max-width:420px;margin-top:24px"><h3>Şifreyi değiştir</h3><label>Yeni şifre (en az 8 karakter)<input name="yeni" type="password" minlength="8" required="" autocomplete="new-password"></label><button class="btn">Şifreyi kaydet</button></form>
 <button class="btn" id="cikis">Çıkış yap</button>
 <button class="btn" id="indir">Güncel siteyi indir</button><p id="durum" role="status"></p></section>
@@ -123,7 +123,10 @@ veri.hakkimizda=veri.hakkimizda||{metin:'Enerji ve Otomasyon olarak elektrik ve 
 function hakciz(){
   const h=veri.hakkimizda,G=$('#galeri');$('#hmetin').textContent=h.metin;G.textContent='';
   h.foto.forEach((src,n)=>{const k=el('figure','',G),i=el('img','',k);i.src=src;i.alt='Hakkımızda fotoğrafı '+(n+1);
-    if($('#yonetim').classList.contains('acik')){const b=el('button','Fotoğrafı sil',k);b.className='btn';b.onclick=()=>{h.foto.splice(n,1);kaydet('Fotoğraf silindi.')}}});
+    if($('#yonetim').classList.contains('acik')){const b=el('button','Resmi kaldır',k);b.className='btn';b.onclick=()=>{h.foto.splice(n,1);kaydet('Resim kaldırıldı.')}}});
+  const K=$('#hakkucuk');K.textContent='';
+  h.foto.forEach((src,n)=>{const k=el('div','',K),i=el('img','',k);i.src=src;i.alt='Resim '+(n+1);i.style.cssText='display:block;width:110px;height:80px;object-fit:cover;border-radius:8px';
+    const b=el('button','Resmi kaldır',k);b.type='button';b.className='btn';b.style.cssText='margin:6px 0 0;padding:5px 12px;font-size:.85rem';b.onclick=()=>{h.foto.splice(n,1);kaydet('Resim kaldırıldı.')}});
 }
 function el(tag,yazi,ust){const e=document.createElement(tag);e.textContent=yazi;ust.append(e);return e}
 function kutuciz(){
@@ -149,7 +152,8 @@ function ciz(){
     if(d.resim){const g=el('img','',k);g.src=d.resim;g.alt=d.baslik}
     if(d.link){const a=el('a',d.linkyazi||'Ayrıntıları gör',k);a.className='btn';a.href=d.link;a.target='_blank';a.rel='noopener'}
     if($('#yonetim').classList.contains('acik')){const b=el('button','Sil',k);b.className='btn';let onay=false;
-      b.onclick=()=>{if(!onay){onay=true;b.textContent='Silmek için tekrar basın';return}veri.duyurular.splice(veri.duyurular.indexOf(d),1);kaydet('Duyuru silindi.')}}
+      b.onclick=()=>{if(!onay){onay=true;b.textContent='Silmek için tekrar basın';return}veri.duyurular.splice(veri.duyurular.indexOf(d),1);kaydet('Duyuru silindi.')}
+      if(d.resim){const x=el('button','Resmi kaldır',k);x.className='btn';x.onclick=()=>{d.resim='';kaydet('Duyuru resmi kaldırıldı.')}}}
   });
   const I=$('#irtibat');I.textContent='';
   el('h3','Enerji ve Otomasyon',I);const ep=el('a',veri.iletisim.eposta,el('p','',I));ep.href='mailto:'+veri.iletisim.eposta;
@@ -165,6 +169,8 @@ $('#kutuform').elements.no.onchange=e=>{$('#kutuform').elements.baslik.value=ver
 $('#kutuform').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,u=veri.uygulamalar[f.no.value];
   try{if(f.resim.files[0])u.resim=await kucult(f.resim.files[0])}catch(x){$('#durum').textContent='Resim okunamadı. JPG veya PNG dosyası seçin.';return}
   u.baslik=f.baslik.value;f.resim.value='';kaydet('Başlık kaydedildi.')};
+$('#kutusil').onclick=()=>{const u=veri.uygulamalar[$('#kutuform').elements.no.value];
+  if(!u.resim){$('#durum').textContent='Bu kutuda resim yok.';return}u.resim='';kaydet('Kutu resmi kaldırıldı.')};
 $('#uygform').onsubmit=e=>{e.preventDefault();const f=e.target.elements,adres=f.adres.value.trim();
   if(/^(?!https?:)[a-z]+:/i.test(adres)){$('#durum').textContent='Dosya adı ya da https ile başlayan bir adres yazın.';return}
   veri.uygulamalar[f.no.value].liste.push({ad:f.ad.value,adres});f.ad.value='';f.adres.value='';kaydet('Uygulama eklendi.')};
