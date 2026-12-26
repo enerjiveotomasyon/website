@@ -134,6 +134,15 @@ function kutuciz(){
     const i=el('div','',k);i.className='icerik';el('h3',u.baslik,i);
     if(!u.liste.length)el('p','Uygulamalar yakında eklenecek.',i);
     u.liste.forEach(x=>{const a=el('a',x.ad,i);a.className='btn';a.href=x.adres;a.target='_blank';a.rel='noopener';
+      const d=el('button','İndir',i);d.type='button';d.className='btn';d.style.background='#1c7a3c';
+      d.onclick=async()=>{const eski=d.textContent;d.disabled=true;d.textContent='İndiriliyor…';
+        try{const r=await fetch(x.adres);if(!r.ok)throw 0;const blob=await r.blob();
+          const harf={'ğ':'g','Ğ':'G','ü':'u','Ü':'U','ş':'s','Ş':'S','ı':'i','İ':'I','ö':'o','Ö':'O','ç':'c','Ç':'C'};
+          const ad=(x.ad||'uygulama').replace(/[ğĞüÜşŞıİöÖçÇ]/g,c=>harf[c]).replace(/[^\w.\- ]+/g,'').trim()||'uygulama';
+          const u2=URL.createObjectURL(blob),dl=document.createElement('a');dl.href=u2;dl.download=ad+'.html';document.body.appendChild(dl);dl.click();dl.remove();
+          setTimeout(()=>URL.revokeObjectURL(u2),4000)}
+        catch(e){alert('Dosya indirilemedi: '+x.adres)}
+        d.disabled=false;d.textContent=eski};
       if($('#yonetim').classList.contains('acik')){const b=el('button','Kaldır: '+x.ad,i);b.className='btn';b.style.background='#555';b.onclick=()=>{u.liste.splice(u.liste.indexOf(x),1);kaydet('Uygulama kaldırıldı.')}}});
   });
   for(const f of ['#kutuform','#uygform']){const sec=$(f).elements.no,eski=sec.value||'0';sec.textContent='';
