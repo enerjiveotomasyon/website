@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Çatı Güneş Enerjisi (GES) Hesaplama Aracı</title>
+</head>
+<body style="margin:0;padding:16px;background:#f2f6f5;">
+<!-- GES Hesaplama Sayfası v2.5: Tek parça, modern, aktif aya göre dinamik fiyat güncelleme, güncel ay notu, opsiyonel montaj/işçilik/proje bedeli satırı, CSV ve Yazdır/PDF destekli. -->
+<div id="ges">
+  <header class="hd">
+    <h2>Çatı güneş enerjisi (GES) hesaplama</h2>
+    <p>Çatı ölçünüzü ve sözleşme gücünüzü girin; panel, inverter, akü, şarj kontrol cihazı ve kablolara kadar malzeme listesini ve yaklaşık maliyeti çıkaralım.</p>
+  </header>
+
+  <section class="card" aria-label="Sistem parametreleri">
+    <div class="seg" role="group" aria-label="Sistem tipi">
+      <button type="button" id="g-on" class="on">
+        On grid
+        <small>Şebeke bağlantılı</small>
+      </button>
+      <button type="button" id="g-off">
+        Off grid
+        <small>Şebekesiz, akülü</small>
+      </button>
+    </div>
+
+    <div class="fg">
+      <div class="f">
+        <label for="g-l">Çatı uzunluğu (m)</label>
+        <input id="g-l" type="number" min="1" step="any" value="10">
+      </div>
+
+      <div class="f">
+        <label for="g-w">Çatı genişliği (m)</label>
+        <input id="g-w" type="number" min="1" step="any" value="6">
+      </div>
+
+      <div class="f">
+        <label for="g-kw">Sözleşme gücü (kW)</label>
+        <input id="g-kw" type="number" min="0.1" step="any" value="5">
+      </div>
+
+      <div class="f">
+        <label for="g-h">Günlük kullanım süresi (saat)</label>
+        <input id="g-h" type="number" min="0.5" max="24" step="any" value="4">
+        <div class="hint">Sözleşme gücünün günde ortalama kaç saat tam yükte çalıştığı</div>
+      </div>
+
+      <div class="f">
+        <label for="g-psh">Bölge güneşlenmesi</label>
+        <select id="g-psh">
+          <option value="5.5">Akdeniz / Güneydoğu (5,5 sa)</option>
+          <option value="5" selected>Ege / İç Anadolu (5 sa)</option>
+          <option value="4">Marmara / Karadeniz (4 sa)</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label for="g-p">Panel gücü</label>
+        <select id="g-p">
+          <option value="0">Otomatik (en uygun)</option>
+          <option value="450">450 W</option>
+          <option value="550">550 W</option>
+          <option value="580">580 W</option>
+          <option value="620">620 W</option>
+          <option value="670">670 W</option>
+          <option value="720">720 W</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label for="g-d">Panel – inverter kablo mesafesi (m)</label>
+        <input id="g-d" type="number" min="1" step="any" value="20">
+      </div>
+
+      <div class="f offonly">
+        <label for="g-a">Otonomi (akünün tek başına yeteceği gün)</label>
+        <select id="g-a">
+          <option value="1">1 gün</option>
+          <option value="2" selected>2 gün</option>
+          <option value="3">3 gün</option>
+        </select>
+      </div>
+
+      <div class="f offonly">
+        <label for="g-b">Akü tipi</label>
+        <select id="g-b">
+          <option value="li">Lityum (LiFePO4)</option>
+          <option value="gel">Jel / AGM (kurşun-asit)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="g-go" type="button">Hesapla</button>
+  </section>
+
+  <div id="g-out" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    const byId = (id) => document.getElementById(id);
+
+    const rawCss = `
+      #ges {
+        font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+        color: #17302f;
+        margin: 0 auto;
+        max-width: 1040px;
+        padding: 0;
+        line-height: 1.55;
+        font-size: 15px;
+        text-align: left;
+      }
+      #ges * {
+        box-sizing: border-box;
+      }
+      #ges .hd {
+        background: linear-gradient(135deg, #0b3f3d 0%, #17787a 100%);
+        border-radius: 16px;
+        padding: 22px 24px;
+        margin: 0 0 16px;
+        box-shadow: 0 8px 24px rgba(15, 76, 74, 0.12);
+      }
+      #ges .hd h2 {
+        margin: 0 0 6px;
+        padding: 0;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: #fff;
+        border: 0;
+        background: none;
+      }
+      #ges .hd p {
+        margin: 0;
+        color: #dff2ef;
+        font-size: 14px;
+      }
+      #ges .card {
+        background: #fff;
+        border: 1px solid #d5e3e1;
+        border-radius: 16px;
+        padding: 20px;
+        margin: 0 0 16px;
+        box-shadow: 0 2px 10px rgba(23, 48, 47, 0.04);
+      }
+      #ges .seg {
+        display: flex;
+        gap: 10px;
+        margin: 0 0 18px;
+      }
+      #ges .seg button {
+        flex: 1;
+        padding: 12px 10px;
+        border: 2px solid #cfe0de;
+        background: #f5faf9;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #17302f;
+        cursor: pointer;
+        line-height: 1.3;
+        transition: all 0.18s ease;
+      }
+      #ges .seg button:hover {
+        border-color: #17787a;
+        background: #ebf5f4;
+      }
+      #ges .seg button small {
+        display: block;
+        font-weight: 400;
+        font-size: 12px;
+        color: #5b7371;
+        margin-top: 2px;
+      }
+      #ges .seg button.on {
+        border-color: #0f4c4a;
+        background: #0f4c4a;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(15, 76, 74, 0.2);
+      }
+      #ges .seg button.on small {
+        color: #cfe8e6;
+      }
+      #ges .fg {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+      }
+      #ges .f label {
+        display: block;
+        float: none;
+        width: auto;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0 0 5px;
+        color: #35504e;
+      }
+      #ges .f input,
+      #ges .f select {
+        display: block;
+        float: none;
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        margin: 0;
+        font-size: 15px;
+        border: 1px solid #b9cfcc;
+        border-radius: 10px;
+        background: #fff;
+        color: #17302f;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      #ges .f input:hover,
+      #ges .f select:hover {
+        border-color: #7da39f;
+      }
+      #ges .f input:focus,
+      #ges .f select:focus,
+      #ges button:focus-visible {
+        outline: 3px solid #f2b705;
+        outline-offset: 1px;
+      }
+      #ges .hint {
+        font-size: 12px;
+        color: #6a817f;
+        margin: 4px 0 0;
+        line-height: 1.35;
+      }
+      #ges .offonly {
+        display: none;
+      }
+      #ges .offonly.show {
+        display: block;
+      }
+      #ges .go {
+        display: block;
+        width: 100%;
+        height: 50px;
+        margin: 20px 0 0;
+        font-size: 17px;
+        font-weight: 700;
+        background: linear-gradient(180deg, #f7c219 0%, #eab000 100%);
+        color: #261e00;
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(234, 176, 0, 0.28);
+        transition: transform 0.12s ease, filter 0.15s ease;
+      }
+      #ges .go:hover {
+        filter: brightness(1.04);
+      }
+      #ges .go:active {
+        transform: translateY(1px);
+      }
+      #ges .st {
+        margin: 0 0 14px;
+        padding: 0;
+        border: 0;
+        background: none;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f4c4a;
+      }
+      #ges .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 0 14px;
+      }
+      #ges .bar .st {
+        margin: 0;
+      }
+      #ges .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #ges .btn {
+        height: 36px;
+        padding: 0 13px;
+        border: 1px solid #0f4c4a;
+        border-radius: 8px;
+        background: #fff;
+        color: #0f4c4a;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      #ges .btn:hover {
+        background: #0f4c4a;
+        color: #fff;
+      }
+      #ges .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 10px;
+      }
+      #ges .tile {
+        background: #eef6f5;
+        border: 1px solid #dcebe9;
+        border-radius: 12px;
+        padding: 13px 14px;
+      }
+      #ges .tile.k {
+        background: #0f4c4a;
+        border-color: #0f4c4a;
+      }
+      #ges .tile b {
+        display: block;
+        font-size: 20px;
+        line-height: 1.25;
+        color: #0f4c4a;
+      }
+      #ges .tile.k b,
+      #ges .tile.k span {
+        color: #fff;
+      }
+      #ges .tile span {
+        display: block;
+        font-size: 12px;
+        color: #52706d;
+        margin-top: 3px;
+      }
+      #ges .tw {
+        overflow-x: auto;
+      }
+      #ges .tb {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin: 0;
+      }
+      #ges .tb th {
+        background: #eef6f5;
+        color: #35504e;
+        text-align: left;
+        font-weight: 700;
+        padding: 9px 10px;
+        border: 0;
+        border-bottom: 2px solid #cfe0de;
+        white-space: nowrap;
+      }
+      #ges .tb td {
+        padding: 9px 10px;
+        border: 0;
+        border-bottom: 1px solid #e3eceb;
+        vertical-align: top;
+        text-align: left;
+        background: none;
+      }
+      #ges .tb tbody tr:hover td {
+        background: #f8fbfb;
+      }
+      #ges .tb tr.sel td {
+        background: #fff6d6;
+        font-weight: 700;
+      }
+      #ges .tb tr.cat td {
+        background: #0f4c4a;
+        color: #fff;
+        font-weight: 700;
+        padding: 8px 10px;
+        letter-spacing: 0.01em;
+      }
+      #ges .tb tr.opt td {
+        background: #f3f9f8;
+      }
+      #ges .nt {
+        display: block;
+        font-size: 12px;
+        font-weight: 400;
+        color: #6a817f;
+        margin-top: 2px;
+      }
+      #ges .ok {
+        color: #14733f;
+        font-weight: 700;
+      }
+      #ges .no {
+        color: #a3281c;
+        font-weight: 700;
+      }
+      #ges .pi {
+        width: 104px;
+        height: 34px;
+        padding: 0 8px;
+        font-size: 13px;
+        border: 1px solid #b9cfcc;
+        border-radius: 8px;
+        background: #fff;
+        color: #17302f;
+      }
+      #ges .opt-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #0f4c4a;
+      }
+      #ges .opt-check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #0f4c4a;
+        cursor: pointer;
+        margin: 0;
+      }
+      #ges .tot {
+        text-align: right;
+        font-weight: 700;
+        font-size: 19px;
+        color: #0f4c4a;
+        margin: 14px 0 0;
+        padding-top: 10px;
+        border-top: 2px solid #d5e3e1;
+      }
+      #ges .warn {
+        background: #fff1f0;
+        border: 1px solid #e9a7a1;
+        color: #8a1f17;
+        padding: 11px 14px;
+        border-radius: 10px;
+        margin: 12px 0 0;
+        font-size: 14px;
+      }
+      #ges .info {
+        background: #fff8dd;
+        border: 1px solid #ecd37a;
+        color: #5e4a00;
+        padding: 11px 14px;
+        border-radius: 10px;
+        margin: 12px 0 0;
+        font-size: 14px;
+      }
+      #ges ul.nl {
+        margin: 0;
+        padding: 0 0 0 18px;
+        font-size: 13px;
+        color: #3d5654;
+      }
+      #ges ul.nl li {
+        margin: 5px 0;
+      }
+      @media print {
+        #ges .btns,
+        #ges .go {
+          display: none;
+        }
+        #ges .card {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+      }
+    `;
+
+    const styleEl = document.createElement("style");
+    styleEl.textContent = rawCss.replace(/;/g, "!important;");
+    document.head.appendChild(styleEl);
+
+    // Sistem tarihine göre aktif ayı (0-11) ve Türkçe dönem etiketini üretir.
+    // Referans baz ay: Aralık 2026 (yıl 2026, ay indeksi 11).
+    const getCurrentPeriodInfo = () => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const monthIndex = now.getMonth();
+      const monthNames = [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+        "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+      ];
+      const monthName = monthNames[monthIndex];
+      const periodLabel = `${monthName} ${year}`;
+
+      const baseTotalMonths = 2026 * 12 + 11;
+      const currentTotalMonths = year * 12 + monthIndex;
+      const monthsElapsed = Math.max(0, currentTotalMonths - baseTotalMonths);
+      const monthlyRate = 0.025;
+      const factor = Math.pow(1 + monthlyRate, monthsElapsed);
+
+      return { year, monthIndex, monthName, periodLabel, monthsElapsed, factor };
+    };
+
+    const roundPrice = (val, factor) => Math.round((val * factor) / 10) * 10;
+
+    const PANELS = [
+      { w: 450, l: 1.76, wd: 1.13, voc: 40.6, vmp: 33.9, isc: 13.9, price: 6800 },
+      { w: 550, l: 2.28, wd: 1.13, voc: 49.7, vmp: 41.8, isc: 13.9, price: 8100 },
+      { w: 580, l: 2.28, wd: 1.13, voc: 52.0, vmp: 43.5, isc: 14.0, price: 8600 },
+      { w: 620, l: 2.38, wd: 1.13, voc: 55.9, vmp: 46.8, isc: 14.2, price: 9300 },
+      { w: 670, l: 2.38, wd: 1.30, voc: 46.3, vmp: 38.8, isc: 18.5, price: 10200 },
+      { w: 720, l: 2.38, wd: 1.30, voc: 48.5, vmp: 40.6, isc: 18.6, price: 11200 }
+    ];
+
+    const CATEGORIES = [
+      "Güneş paneli ve montaj",
+      "DC tarafı (panel kabloları ve koruma)",
+      "İnverter ve şarj kontrol",
+      "Akü grubu",
+      "AC tarafı ve koruma",
+      "Topraklama ve sarf malzemesi",
+      "Montaj, işçilik ve proje (opsiyonel)"
+    ];
+
+    const AC_CABLE_AMPACITY = [[2.5, 24], [4, 32], [6, 41], [10, 57], [16, 76], [25, 101], [35, 125], [50, 150]];
+    const BAT_CABLE_AMPACITY = [[16, 100], [25, 130], [35, 160], [50, 200], [70, 250], [95, 300], [120, 350]];
+    const MCB_RATINGS = [10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200];
+    const INVERTER_STEPS_W = [1000, 2000, 3000, 5000, 8000, 10000, 15000];
+    const ONGRID_KW_STEPS = [3, 5, 6, 8, 10, 15, 20, 25, 30, 40, 50, 60, 100];
+
+    const DC_CABLE_PRICE_PER_M = { 4: 85, 6: 110, 10: 170, 16: 250, 25: 380 };
+    const AC_CABLE_PRICE_PER_M = { 2.5: 90, 4: 130, 6: 185, 10: 290, 16: 440, 25: 660, 35: 920, 50: 1300 };
+    const BAT_CABLE_PRICE_PER_M = { 16: 260, 25: 390, 35: 530, 50: 760, 70: 1050, 95: 1420, 120: 1800 };
+    const ONGRID_INV_PRICE = { 3: 24000, 5: 30000, 6: 35000, 8: 44000, 10: 51000, 15: 66000, 20: 82000, 25: 98000, 30: 115000, 40: 145000, 50: 175000, 60: 205000, 100: 310000 };
+    const OFFGRID_INV_PRICE = { 1000: 12000, 2000: 19000, 3000: 26000, 5000: 38000, 8000: 58000, 10000: 72000, 15000: 98000 };
+    const MPPT_PRICE = { 30: 6500, 40: 8500, 60: 12500, 80: 16500, 100: 21000 };
+
+    let systemMode = "on";
+
+    const formatNumber = (num, decimals = 0) =>
+      num.toLocaleString("tr-TR", { maximumFractionDigits: decimals });
+
+    const nextStandard = (list, value) => {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i] >= value) return list[i];
+      }
+      return list[list.length - 1];
+    };
+
+    const pickCableCrossSection = (table, current) => {
+      for (let i = 0; i < table.length; i++) {
+        if (table[i][1] >= current) return table[i][0];
+      }
+      return table[table.length - 1][0];
+    };
+
+    const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const setMode = (nextMode) => {
+      systemMode = nextMode;
+      byId("g-on").className = nextMode === "on" ? "on" : "";
+      byId("g-off").className = nextMode === "off" ? "on" : "";
+
+      const offGridFields = document.querySelectorAll("#ges .offonly");
+      offGridFields.forEach((el) => {
+        el.className = "f offonly" + (nextMode === "off" ? " show" : "");
+      });
+    };
+
+    byId("g-on").onclick = () => setMode("on");
+    byId("g-off").onclick = () => setMode("off");
+
+    const selectPanel = (rows, selectedWatts) => {
+      if (selectedWatts) {
+        return rows.find((r) => r.w === selectedWatts);
+      }
+      const fitting = rows.filter((r) => r.fit);
+      const preferredPool = fitting.filter((r) => r.w <= 620);
+      const candidatePool = preferredPool.length ? preferredPool : fitting;
+
+      if (candidatePool.length) {
+        return candidatePool.reduce((best, cur) => (cur.need < best.need ? cur : best));
+      }
+      return rows.reduce((best, cur) => (cur.use * cur.w > best.use * best.w ? cur : best));
+    };
+
+    const bindActions = (container, sortedItems) => {
+      const inputs = container.querySelectorAll("#g-t input.pi:not(#g-opt-pct)");
+      const optCheck = byId("g-opt-en");
+      const optPctInput = byId("g-opt-pct");
+      const optSumEl = byId("g-opt-sum");
+      const totalEl = byId("g-tot");
+
+      const updateTotals = () => {
+        let materialTotal = 0;
+        inputs.forEach((input) => {
+          const unitPrice = parseFloat(input.value);
+          const qty = parseFloat(input.getAttribute("data-q"));
+          const idx = input.getAttribute("data-i");
+          const lineEl = byId("g-s" + idx);
+
+          if (unitPrice > 0) {
+            const lineTotal = unitPrice * qty;
+            materialTotal += lineTotal;
+            lineEl.textContent = formatNumber(lineTotal);
+          } else {
+            lineEl.textContent = "–";
+          }
+        });
+
+        let optAmount = 0;
+        const pct = parseFloat(optPctInput && optPctInput.value);
+        if (optCheck && optCheck.checked && pct > 0 && materialTotal > 0) {
+          optAmount = Math.round(materialTotal * (pct / 100));
+          optSumEl.textContent = formatNumber(optAmount);
+        } else if (optSumEl) {
+          optSumEl.textContent = "–";
+        }
+
+        const grandTotal = materialTotal + optAmount;
+        if (grandTotal > 0) {
+          totalEl.textContent = "Tahmini Toplam Maliyet: " + formatNumber(grandTotal) + " ₺";
+        } else {
+          totalEl.textContent = "";
+        }
+      };
+
+      inputs.forEach((input) => {
+        input.oninput = updateTotals;
+      });
+      if (optCheck) optCheck.onchange = updateTotals;
+      if (optPctInput) optPctInput.oninput = updateTotals;
+      updateTotals();
+
+      const csvBtn = byId("g-csv");
+      if (csvBtn) {
+        csvBtn.onclick = () => {
+          const header = ["Kategori", "Ürün", "Açıklama", "Miktar", "Birim", "Birim Fiyat (TL)", "Tutar (TL)"];
+          const lines = [header.map(csvEscape).join(";")];
+          let materialTotal = 0;
+
+          sortedItems.forEach((it, idx) => {
+            const input = container.querySelector(`#g-t input[data-i="${idx}"]`);
+            const unitPrice = input && parseFloat(input.value) > 0 ? parseFloat(input.value) : 0;
+            const lineTotal = unitPrice * it[1];
+            if (lineTotal > 0) materialTotal += lineTotal;
+
+            lines.push([
+              CATEGORIES[it[4]],
+              it[0],
+              it[3] || "",
+              String(it[1]).replace(".", ","),
+              it[2],
+              unitPrice > 0 ? String(unitPrice).replace(".", ",") : "",
+              lineTotal > 0 ? String(lineTotal).replace(".", ",") : ""
+            ].map(csvEscape).join(";"));
+          });
+
+          let optAmount = 0;
+          const pct = parseFloat(optPctInput && optPctInput.value);
+          if (optCheck && optCheck.checked && pct > 0 && materialTotal > 0) {
+            optAmount = Math.round(materialTotal * (pct / 100));
+            lines.push([
+              CATEGORIES[6],
+              "Montaj + işçilik + proje bedeli (opsiyonel)",
+              `Malzeme toplamının %${String(pct).replace(".", ",")} kadarı`,
+              "1",
+              "set",
+              String(optAmount),
+              String(optAmount)
+            ].map(csvEscape).join(";"));
+          }
+
+          const grandTotal = materialTotal + optAmount;
+          if (grandTotal > 0) {
+            lines.push(["", "", "", "", "", "Genel Toplam", String(grandTotal).replace(".", ",")].map(csvEscape).join(";"));
+          }
+
+          const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = `ges-malzeme-listesi-${systemMode === "off" ? "offgrid" : "ongrid"}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        };
+      }
+
+      const printBtn = byId("g-print");
+      if (printBtn) {
+        printBtn.onclick = () => window.print();
+      }
+    };
+
+    const calculate = () => {
+      const period = getCurrentPeriodInfo();
+      const factor = period.factor;
+      const isOffGrid = systemMode === "off";
+      const roofLength = parseFloat(byId("g-l").value);
+      const roofWidth = parseFloat(byId("g-w").value);
+      const contractKw = parseFloat(byId("g-kw").value);
+      const dailyHours = parseFloat(byId("g-h").value);
+      const peakSunHours = parseFloat(byId("g-psh").value);
+      const cableDistance = parseFloat(byId("g-d").value);
+      const selectedPanelW = parseInt(byId("g-p").value, 10);
+      const autonomyDays = parseInt(byId("g-a").value, 10);
+      const isLithium = byId("g-b").value === "li";
+      const out = byId("g-out");
+
+      if (!(roofLength > 0 && roofWidth > 0 && contractKw > 0 && dailyHours > 0 && cableDistance > 0)) {
+        out.innerHTML = '<div class="warn">Lütfen çatı ölçüsü, sözleşme gücü, kullanım süresi ve kablo mesafesini sıfırdan büyük girin.</div>';
+        return;
+      }
+
+      const usableArea = Math.max(roofLength - 0.6, 0) * Math.max(roofWidth - 0.6, 0) * 0.75;
+      const dailyKwh = contractKw * dailyHours;
+      const systemEff = isOffGrid ? 0.7 : 0.8;
+      const requiredWp = (dailyKwh * 1000) / (peakSunHours * systemEff);
+
+      const panelRows = PANELS.map((panel) => {
+        const need = Math.ceil(requiredWp / panel.w);
+        const max = Math.floor(usableArea / (panel.l * panel.wd));
+        return { ...panel, need, max, use: Math.min(need, max), fit: need <= max };
+      });
+
+      const chosen = selectPanel(panelRows, selectedPanelW);
+      if (!chosen || chosen.use < 1) {
+        out.innerHTML = '<div class="warn">Bu çatı ölçüsüne hiç ' + (chosen ? chosen.w + " W " : "") + "panel sığmıyor. Çatı boyutlarını veya panel seçimini değiştirin.</div>";
+        return;
+      }
+
+      const preAcKw = nextStandard(ONGRID_KW_STEPS, (chosen.use * chosen.w) / 1000 / 1.2);
+      const maxDcVolt = isOffGrid ? 145 : (preAcKw <= 5 ? 500 : 1000) * 0.95;
+      const maxSeries = Math.max(1, Math.floor(maxDcVolt / (chosen.voc * 1.15)));
+      const parallelCount = Math.ceil(chosen.use / maxSeries);
+      const seriesCount = Math.floor(chosen.use / parallelCount);
+      const panelCount = seriesCount * parallelCount;
+
+      const installedKwp = (panelCount * chosen.w) / 1000;
+      const estDailyKwh = installedKwp * peakSunHours * systemEff;
+      const isRoofLimited = !chosen.fit;
+      const panelDimText = formatNumber(chosen.l, 2) + " × " + formatNumber(chosen.wd, 2) + " m";
+
+      let html = `
+        <div class="card">
+          <h3 class="st">Sonuç özeti</h3>
+          <div class="tiles">
+            <div class="tile k"><b>${panelCount} adet</b><span>${chosen.w} W panel (${panelDimText})</span></div>
+            <div class="tile k"><b>${formatNumber(installedKwp, 2)} kWp</b><span>kurulacak panel gücü</span></div>
+            <div class="tile"><b>${formatNumber(estDailyKwh, 1)} kWh</b><span>tahmini günlük üretim</span></div>
+            <div class="tile"><b>${formatNumber(estDailyKwh * 365)} kWh</b><span>tahmini yıllık üretim</span></div>
+            <div class="tile"><b>${formatNumber(dailyKwh, 1)} kWh</b><span>günlük tüketim</span></div>
+            <div class="tile"><b>${formatNumber(panelCount * chosen.l * chosen.wd, 1)} m²</b><span>panel alanı (kullanılabilir ${formatNumber(usableArea, 1)} m²)</span></div>
+          </div>
+          ${isRoofLimited ? `<div class="warn">Çatı, tüketiminizi tamamen karşılayacak panel sayısına yetmiyor (${chosen.need} panel gerekir, ${chosen.use} sığıyor). Sistem çatının alabileceği kadar panelle hesaplandı.</div>` : ""}
+          ${panelCount < chosen.use ? `<div class="info">String’lerin eşit uzunlukta olması için panel sayısı ${chosen.use} yerine ${panelCount} olarak alındı.</div>` : ""}
+        </div>
+
+        <div class="card">
+          <h3 class="st">Piyasadaki panel seçenekleri</h3>
+          <div class="tw">
+            <table class="tb">
+              <thead>
+                <tr><th>Panel</th><th>Ebat</th><th>Gereken</th><th>Sığan</th><th>Güç</th><th>Durum</th></tr>
+              </thead>
+              <tbody>
+                ${panelRows.map((row) => {
+                  const isSelected = row.w === chosen.w;
+                  return `
+                    <tr class="${isSelected ? "sel" : ""}">
+                      <td>${row.w} W${isSelected ? " ✓" : ""}</td>
+                      <td>${formatNumber(row.l, 2)} × ${formatNumber(row.wd, 2)} m</td>
+                      <td>${row.need}</td>
+                      <td>${row.max}</td>
+                      <td>${formatNumber((row.use * row.w) / 1000, 2)} kWp</td>
+                      <td class="${row.fit ? "ok" : "no"}">${row.fit ? "Sığıyor" : "Çatı yetmiyor"}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const items = [];
+      const notes = [];
+      const panelsPerRow = Math.ceil(Math.sqrt(panelCount));
+      const rowCount = Math.ceil(panelCount / panelsPerRow);
+
+      if (isOffGrid) {
+        const targetInvW = contractKw * 1000 * 1.25;
+        let unitInvW = nextStandard(INVERTER_STEPS_W, targetInvW);
+        let invCount = 1;
+        if (targetInvW > 15000) {
+          unitInvW = 15000;
+          invCount = Math.ceil(targetInvW / 15000);
+        }
+
+        const totalInvW = unitInvW * invCount;
+        const sysVolt = totalInvW <= 1000 ? 12 : (totalInvW <= 3000 ? 24 : 48);
+        const phases = totalInvW > 5000 ? 3 : 1;
+
+        const dod = isLithium ? 0.9 : 0.5;
+        const requiredBatWh = (dailyKwh * 1000 * autonomyDays) / (dod * 0.9);
+        const bankAh = requiredBatWh / sysVolt;
+
+        let batteryCount, batteryLabel, unitVolt, baseBatPrice;
+        if (isLithium) {
+          unitVolt = sysVolt === 48 ? 51.2 : (sysVolt === 24 ? 25.6 : 12.8);
+          batteryCount = Math.ceil(requiredBatWh / (unitVolt * 100));
+          batteryLabel = `Lityum LiFePO4 akü ${unitVolt} V 100 Ah (dahili BMS)`;
+          baseBatPrice = sysVolt === 48 ? 55000 : (sysVolt === 24 ? 30000 : 16500);
+        } else {
+          const seriesBatteries = sysVolt / 12;
+          const parallelStrings = Math.ceil(requiredBatWh / (sysVolt * 200));
+          batteryCount = seriesBatteries * parallelStrings;
+          batteryLabel = `Jel / AGM akü 12 V 200 Ah (${seriesBatteries} seri × ${parallelStrings} paralel)`;
+          baseBatPrice = 24000;
+        }
+
+        const mpptCurrentRaw = ((installedKwp * 1000) / sysVolt) * 1.25;
+        let mpptAmps = nextStandard([30, 40, 60, 80, 100], mpptCurrentRaw);
+        let mpptCount = 1;
+        if (mpptCurrentRaw > 100) {
+          mpptAmps = 100;
+          mpptCount = Math.ceil(mpptCurrentRaw / 100);
+        }
+
+        const batCurrent = totalInvW / (sysVolt * 0.9);
+        const batCable = pickCableCrossSection(BAT_CABLE_AMPACITY, batCurrent * 1.25);
+        const batFuse = nextStandard([100, 125, 150, 200, 250, 300, 400, 500, 600], batCurrent * 1.25);
+
+        const acCurrent = totalInvW / (phases === 3 ? 693 : 230);
+        const acCable = pickCableCrossSection(AC_CABLE_AMPACITY, acCurrent * 1.25);
+        const acMcb = nextStandard(MCB_RATINGS, acCurrent * 1.25);
+
+        html += `
+          <div class="card">
+            <h3 class="st">Akü ve cihaz hesabı (off grid)</h3>
+            <div class="tiles">
+              <div class="tile"><b>${sysVolt} V</b><span>sistem gerilimi</span></div>
+              <div class="tile"><b>${formatNumber(requiredBatWh / 1000, 1)} kWh</b><span>gereken akü (${autonomyDays} gün, %${dod * 100} deşarj)</span></div>
+              <div class="tile"><b>${formatNumber(bankAh)} Ah</b><span>${sysVolt} V akü grubu</span></div>
+              <div class="tile"><b>${formatNumber(totalInvW / 1000, 1)} kW</b><span>saf sinüs off grid inverter</span></div>
+              <div class="tile"><b>${mpptCount} × ${mpptAmps} A</b><span>MPPT şarj kontrol cihazı</span></div>
+            </div>
+          </div>
+        `;
+
+        const nominalKwh = (batteryCount * (isLithium ? unitVolt * 100 : 12 * 200)) / 1000;
+        items.push([batteryLabel, batteryCount, "adet", `Toplam ≈ ${formatNumber(nominalKwh, 1)} kWh nominal`, 3, roundPrice(baseBatPrice, factor)]);
+        items.push([`Off grid / hibrit saf sinüs inverter ${formatNumber(unitInvW / 1000, 1)} kW, ${sysVolt} V giriş, ${phases === 3 ? "üç faz (veya 3 tek faz paralel)" : "tek faz"}`, invCount, "adet", "Motorlu yükler için ani çalışma gücü en az 2–3 katı olmalı", 2, roundPrice(OFFGRID_INV_PRICE[unitInvW] || 40000, factor)]);
+        items.push([`MPPT solar şarj kontrol cihazı ${mpptAmps} A, en az 150 V PV girişli`, mpptCount, "adet", "PWM değil MPPT seçin; hibrit inverterin dahili MPPT’si varsa ayrıca gerekmez", 2, roundPrice(MPPT_PRICE[mpptAmps] || 12500, factor)]);
+        items.push([`Akü bağlantı kablosu ${batCable} mm² (kırmızı + siyah)`, Math.max(6, batteryCount * 2), "m", "Akü–inverter arası ≤ 2 m önerilir; köprü kabloları dahil", 3, roundPrice(BAT_CABLE_PRICE_PER_M[batCable] || 400, factor)]);
+        items.push([`Akü sigortası ANL / Class T ${batFuse} A + yuva`, 1, "adet", "Akü artı kutbuna yakın", 3, roundPrice(1400, factor)]);
+        items.push([`Akü DC şalter / ana kesici ${batFuse} A`, 1, "adet", "", 3, roundPrice(1800, factor)]);
+        items.push(["Akü monitörü (shunt’lı, isteğe bağlı)", 1, "adet", "Şarj durumu takibi için", 3, roundPrice(4500, factor)]);
+        items.push([`AC çıkış kablosu ${acCable} mm²`, 15, "m", `${phases === 3 ? "5 damarlı" : "3 damarlı"} NYY / NYM`, 4, roundPrice(AC_CABLE_PRICE_PER_M[acCable] || 180, factor)]);
+        items.push([`AC otomat sigorta ${acMcb} A (${phases === 3 ? "3P" : "1P+N"}) ve kaçak akım rölesi`, 1, "takım", "Dağıtım panosu girişi", 4, roundPrice(phases === 3 ? 4200 : 2800, factor)]);
+        notes.push("Akü ömrü için jel/AGM akülerde deşarj derinliği %50’yi, lityumda %90’ı geçmemelidir.");
+      } else {
+        const acKw = preAcKw;
+        const phases = acKw <= 5 ? 1 : 3;
+        const acCurrent2 = (acKw * 1000) / (phases === 3 ? 693 : 230);
+        const acCable2 = pickCableCrossSection(AC_CABLE_AMPACITY, acCurrent2 * 1.25);
+        const acMcb2 = nextStandard(MCB_RATINGS, acCurrent2 * 1.25);
+
+        html += `
+          <div class="card">
+            <h3 class="st">İnverter (on grid)</h3>
+            <div class="tiles">
+              <div class="tile k"><b>${acKw} kW</b><span>${phases === 3 ? "üç faz" : "tek faz"} şebeke bağlantılı string inverter</span></div>
+              <div class="tile"><b>${seriesCount} seri × ${parallelCount} paralel</b><span>panel dizilimi</span></div>
+              <div class="tile"><b>${Math.round(seriesCount * chosen.voc * 1.15)} V</b><span>soğukta en yüksek string gerilimi</span></div>
+            </div>
+          </div>
+        `;
+
+        items.push([`On grid string inverter ${acKw} kW, ${phases === 3 ? "üç faz" : "tek faz"}, Wi‑Fi izlemeli`, 1, "adet", "Dağıtım şirketinin onaylı inverter listesinden seçilmeli", 2, roundPrice(ONGRID_INV_PRICE[acKw] || 50000, factor)]);
+        items.push([`AC kablo ${acCable2} mm² (${phases === 3 ? "5" : "3"} damarlı)`, 15, "m", "İnverter–ana pano arası", 4, roundPrice(AC_CABLE_PRICE_PER_M[acCable2] || 180, factor)]);
+        items.push([`AC otomat sigorta ${acMcb2} A (${phases === 3 ? "3P" : "1P+N"})`, 1, "adet", "", 4, roundPrice(phases === 3 ? 1600 : 850, factor)]);
+        items.push(["Kaçak akım koruma rölesi (inverter üreticisinin istediği tip, Tip A/B)", 1, "adet", "", 4, roundPrice(3200, factor)]);
+        items.push(["AC aşırı gerilim koruyucu (SPD Tip 2)", 1, "adet", "", 4, roundPrice(2900, factor)]);
+        items.push(["Çift yönlü elektrik sayacı", 1, "adet", "Dağıtım şirketi tarafından takılır; başvuru gerekir", 4, roundPrice(4800, factor)]);
+        notes.push("On grid sistem için dağıtım şirketine başvuru gerekir. Kurulacak güç, aboneliğin bağlantı gücünü aşmamalıdır. Şebeke kesilince sistem güvenlik gereği devre dışı kalır; akü yoksa elektrik gitmez.");
+      }
+
+      const dcCableRaw = (2 * cableDistance * chosen.isc * 1.25) / (56 * 0.01 * chosen.vmp * seriesCount);
+      const dcCable = nextStandard([4, 6, 10, 16, 25], dcCableRaw);
+      const railCount = Math.ceil((2 * rowCount * panelsPerRow * chosen.wd * 1.05) / 4.2);
+      const footCount = rowCount * 2 * (Math.ceil((panelsPerRow * chosen.wd) / 1.2) + 1);
+
+      items.push([`Güneş paneli ${chosen.w} W (monokristal, N‑type/PERC)`, panelCount, "adet", `Ebat ${panelDimText}; ${seriesCount} seri × ${parallelCount} paralel; Voc ${chosen.voc} V, Isc ${chosen.isc} A`, 0, roundPrice(chosen.price, factor)]);
+      items.push(["Alüminyum montaj ray profili (4,2 m)", railCount, "adet", "Çatı tipine göre ayak/kanca ile birlikte", 0, roundPrice(1950, factor)]);
+      items.push(["Çatı ayağı / kiremit kancası / trapez vida seti", footCount, "adet", "Çatı tipine göre seçilir (kiremit, sac, beton)", 0, roundPrice(420, factor)]);
+      items.push(["Panel uç kenet", 4 * rowCount, "adet", "", 0, roundPrice(95, factor)]);
+      items.push(["Panel orta kenet", 2 * rowCount * (panelsPerRow - 1), "adet", "", 0, roundPrice(105, factor)]);
+      items.push([`Solar DC kablo ${dcCable} mm² (kırmızı + siyah, UV dayanımlı)`, Math.ceil(2 * cableDistance * parallelCount * 1.1), "m", `${cableDistance} m mesafe, ${parallelCount} string`, 1, roundPrice(DC_CABLE_PRICE_PER_M[dcCable] || 110, factor)]);
+      items.push(["MC4 konnektör çifti (erkek + dişi)", 2 * parallelCount + 1, "çift", "Sıkma pensesi ile", 1, roundPrice(140, factor)]);
+      items.push([`DC şalter (PV tarafı) ${Math.ceil((seriesCount * chosen.voc * 1.15) / 50) * 50} V / ${Math.ceil(parallelCount * chosen.isc * 1.25)} A`, 1, "adet", "", 1, roundPrice(2400, factor)]);
+      if (parallelCount >= 3) {
+        items.push(["gPV DC string sigortası 15 A + yuvası", parallelCount * 2, "adet", "3 ve üzeri paralel string için", 1, roundPrice(450, factor)]);
+      }
+      items.push(["DC aşırı gerilim koruyucu (SPD Tip 2)", 1, "adet", "", 1, roundPrice(2800, factor)]);
+      items.push(["Topraklama kablosu 16 mm² sarı‑yeşil", Math.ceil(panelCount * 1.5 + 10), "m", "Panel çerçeveleri ve ray eşpotansiyel bağlantısı için", 5, roundPrice(190, factor)]);
+      items.push(["Topraklama çubuğu (bakır kaplı, 1,5 m)", 1, "adet", "Direnç ölçümü yaptırın", 5, roundPrice(1200, factor)]);
+      items.push(["Kablo kanalı / spiral, kablo bağı, etiket ve montaj sarf malzemesi", 1, "set", "", 5, roundPrice(3500, factor)]);
+
+      const sortedItems = items
+        .map((item, idx) => ({ item, idx }))
+        .sort((a, b) => a.item[4] - b.item[4] || a.idx - b.idx)
+        .map((entry) => entry.item);
+
+      let lastCategory = -1;
+      const rowsHtml = sortedItems.map((it, idx) => {
+        const catHeader = it[4] !== lastCategory
+          ? `<tr class="cat"><td colspan="4">${CATEGORIES[(lastCategory = it[4])]}</td></tr>`
+          : "";
+        return `
+          ${catHeader}
+          <tr>
+            <td>${it[0]}${it[3] ? `<span class="nt">${it[3]}</span>` : ""}</td>
+            <td style="white-space:nowrap">${formatNumber(it[1])} ${it[2]}</td>
+            <td><input class="pi" type="number" min="0" step="any" data-q="${it[1]}" data-i="${idx}" value="${it[5] || ""}" placeholder="0"></td>
+            <td id="g-s${idx}">–</td>
+          </tr>
+        `;
+      }).join("");
+
+      const optRowHtml = `
+        <tr class="cat"><td colspan="4">${CATEGORIES[6]}</td></tr>
+        <tr class="opt">
+          <td>
+            <label class="opt-check" for="g-opt-en">
+              <input type="checkbox" id="g-opt-en">
+              Montaj + işçilik + proje bedelini toplam maliyete ekle
+            </label>
+            <span class="nt">İşçilik, çatı montajı, proje onayı, vinç/iskele ve başvuru giderleri için tahmini yüzde oranı</span>
+          </td>
+          <td style="white-space:nowrap">Oran (%)</td>
+          <td><input class="pi" type="number" id="g-opt-pct" min="0" max="100" step="1" value="18" aria-label="Montaj işçilik proje yüzdesi"></td>
+          <td id="g-opt-sum">–</td>
+        </tr>
+      `;
+
+      html += `
+        <div class="card">
+          <div class="bar">
+            <h3 class="st">Gerekli ürün listesi ve tahmini maliyet (${period.periodLabel})</h3>
+            <div class="btns">
+              <button type="button" class="btn" id="g-csv">CSV indir</button>
+              <button type="button" class="btn" id="g-print">Yazdır / PDF</button>
+            </div>
+          </div>
+          <div class="tw">
+            <table class="tb" id="g-t">
+              <thead>
+                <tr><th>Ürün</th><th>Miktar</th><th>Birim fiyat (₺)</th><th>Tutar (₺)</th></tr>
+              </thead>
+              <tbody>${rowsHtml}${optRowHtml}</tbody>
+            </table>
+          </div>
+          <div class="tot" id="g-tot"></div>
+        </div>
+      `;
+
+      const autoNote = period.monthsElapsed > 0
+        ? `Şu an <strong>${period.periodLabel}</strong> ayındayız; Aralık 2026 baz fiyatlarına geçen ${period.monthsElapsed} ay için otomatik aylık endeks katsayısı (toplam %${formatNumber((factor - 1) * 100, 1)}) uygulanarak güncel tahmini fiyatlar üretilmiştir.`
+        : `Şu an <strong>${period.periodLabel}</strong> ayındayız; birim fiyatlar bu dönemin yaklaşık piyasa ortalamalarına göre otomatik ayarlanmıştır ve sonraki aylarda sistem tarihine göre kendiliğinden güncellenir.`;
+
+      notes.push(
+        `${autoNote} Marka, döviz kuru ve KDV durumuna göre değişebilir; kutulara kendi teklif fiyatınızı girerek toplamı anında güncelleyebilirsiniz.`,
+        "Tablonun en altındaki opsiyonel 'Montaj + işçilik + proje bedeli' satırını işaretleyerek malzeme toplamının belirlediğiniz yüzdesini (varsayılan %18) genel toplama dahil edebilirsiniz.",
+        "Panelleri güneye, 30–35° eğimle ve gölgesiz konumlandırın. Düz çatıda eğimli ayak kullanılırsa sıralar arası boşluk gerekir; bu durumda panel sayısı azalabilir.",
+        "670–720 W paneller 2,38 m boyunda ve yaklaşık 35–40 kg ağırlığındadır; çatıya taşıma ve montajda ek iş gücü gerekir.",
+        "Çatının statik yükü ve rüzgâr dayanımı bir mühendis tarafından kontrol edilmelidir.",
+        "Bu sayfa ön boyutlandırma içindir. Panel ebat ve gerilim/akım değerleri tipik katalog verisidir; alacağınız ürünün kataloğuyla doğrulayın ve uygulama öncesi elektrik mühendisine onaylatın."
+      );
+
+      html += `
+        <div class="card">
+          <h3 class="st">Notlar</h3>
+          <ul class="nl">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>
+        </div>
+      `;
+
+      out.innerHTML = html;
+      bindActions(out, sortedItems);
+    };
+
+    byId("g-go").onclick = calculate;
+  })();
+  </script>
+</div>
+</body>
+</html>
