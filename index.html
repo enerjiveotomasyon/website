@@ -102,9 +102,8 @@ body:has(#sosyalnav a) :is(header,section,footer){padding-left:60px}
 #tema button:focus-visible{outline:3px solid #f5a300}
 input,select,textarea{background:var(--kart)}
 :root[data-tema=koyu]{--zemin:#0f151c;--kart:#1b2531;--yazi:#e6ebf0;--cizgi:#33414f;color-scheme:dark}
-/* teknik bilgiler: mobilde açılır kapanır */
+/* teknik bilgiler: açılır kapanır */
 #teknik h3 button{all:unset;display:block;width:100%}
-@media(max-width:600px){
 #teknik .izgara{gap:10px}
 #teknik .kart{padding:0 16px}
 #teknik h3{margin:0}
@@ -114,7 +113,7 @@ input,select,textarea{background:var(--kart)}
 #teknik h3 button:focus-visible{outline:3px solid #f5a300}
 #teknik .kart:not(.genis)>:not(h3){display:none}
 #teknik .kart.genis{padding-bottom:16px}
-}
+#teknik .izgara{align-items:start}
 </style>
 </head>
 <body>
