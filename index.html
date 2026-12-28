@@ -246,7 +246,7 @@ document.addEventListener('click',e=>{
   if(!ac&&!kapat)return;
   e.preventDefault();
   if(ac)document.getElementById(ac.dataset.sayfa).classList.add('goster');
-  else kapat.closest('#rehber,#bakim,#atolye').classList.remove('goster');
+  else{kapat.closest('#rehber,#bakim,#atolye').classList.remove('goster');if(location.hash)location.hash=''}
 });
 // teknik bilgiler: başlığa dokununca açılır, kapanır
 document.querySelectorAll('#teknik .kart>h3').forEach(h=>{
