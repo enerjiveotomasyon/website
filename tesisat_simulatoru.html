@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tesisat Simülatörü</title>
-<meta name="claude:search" content="Elektrik tesisatı eğitim simülatörü. Panodaki kasalara anahtar, dimmer, duy, zil, melodili zil, kapı otomatiği, diyafon, buton ve merdiven otomatiği sürüklenip yerleştirilir, bağlantı noktaları kabloyla birleştirilir ve enerji verilerek devre denenir. Masa tipi tesisat eğitim setine benzer.">
+<meta name="claude:search" content="Elektrik tesisatı eğitim simülatörü. Panodaki kasalara anahtar, dimmer, duy, zil, melodili zil, kapı otomatiği, diyafon, diyafon santrali, zil paneli, buton ve merdiven otomatiği sürüklenip yerleştirilir, bağlantı noktaları kabloyla birleştirilir ve enerji verilerek devre denenir. Masa tipi tesisat eğitim setine benzer.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#dde1e4;--card:#fff;--ink:#18242f;--ac:#1565a8;--board:#fbfbf8;--btx:#18242f;--pin:#1565a8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -111,6 +111,26 @@ function diaArt(on,press){
  return g+key(42,'#fff')+key(76,'#fff')+key(press?111:109,press?'#7d0f0f':'#d62828')
  +'<g font-weight="700">'+Z('KAPI',212,46,12)+Z('ARAMA',212,80,12)+Z('K. OTM',212,113,12)+'</g>'+C(126,129,4,on?'#2ecc40':'#b5332b',K)}
 ART.oto=[224,170,otoArt(false,false)];ART.dia=[250,150,diaArt(false,false)];
+/* diyafon hat renkleri (bağlantı şemasındaki sıra) */
+const DR={1:'#d62828',2:'#1463c9',3:'#fbf6df',4:'#ffffff',5:'#ffd800',6:'#ff4fa3',7:'#a7abaf',8:'#151515'},DAD={1:'Kırmızı',2:'Mavi',3:'Beyaz',4:'Beyaz (boş)',5:'Sarı',6:'Pembe',7:'Gri',8:'Siyah'};
+const ZR='#a4622c',SY='#1b1b1c';
+/* diyafon santrali */
+function sanArt(on){let g=R(2,2,216,126,'#8e959c',8,'stroke="#4c5359" stroke-width="2"')+R(10,10,200,26,'#d7dbde',4,K);
+ for(let n=1;n<9;n++)g+=R(15+(n-1)*24,14,20,18,DR[n],2,K);
+ g+=R(62,48,96,44,'#f4f5f6',3,K)+Z('DİYAFON',110,66,14)+Z('SANTRALİ',110,83,14)+C(30,70,7,on?'#2ecc40':'#5b6268',K)+Z('220 V',190,74,11)+R(10,100,200,20,'#3a3f44',3);
+ for(let i=0;i<16;i++)g+=C(20+i*12,110,3.5,'#c9ced2');return g}
+ART.san=[220,130,sanArt(false)];
+/* kapı önü zil paneli (markasız), n butonlu */
+const butH=n=>190+n*46;
+function butArt(n,down,lit){const H=butH(n);
+ let g=R(2,2,156,H-4,'#e7e5df',12,'stroke="#8d8b85" stroke-width="2"')+R(5,5,150,28,'#b9b7b0',8)+R(52,11,56,16,'#a3a19a',4,'stroke="#7d7b75"')+R(9,35,142,H-68,'#f4f2ec',4,'stroke="#bdbbb4"');
+ for(let i=0;i<7;i++){const y=48+i*14.5;g+=`<path d="M24 ${y+4}Q80 ${y-7} 136 ${y+4}Q80 ${y+13} 24 ${y+4}Z" fill="#8f918e" stroke="#c9cac6" stroke-width="1.5"/>`}
+ g+=C(36,154,6,'#55585a','stroke="#b5b6b2" stroke-width="2"')+C(122,153,6,'#8a5a50','stroke="#b5b6b2" stroke-width="2"');
+ for(let k=1;k<=n;k++){const y=172+(k-1)*46;
+  g+=R(20,y,90,34,'#d5d3cd',3,'stroke="#9b9992"')+R(26,y+5,78,24,lit?'#ffe9a3':'#ffffff',2,'stroke="#c4c2bc"')+Z('Daire '+k,65,y+22,14,'#33404a')
+  +C(131,y+17,15,'#d9d8d3','stroke="#8d8b85" stroke-width="1.5"')+C(131,y+17,down==k?10:11.5,down==k?'#5f686d':'#8e989d','stroke="#6d767b"')}
+ return g+R(5,H-31,150,26,'#b9b7b0',8)}
+for(const n of[2,3,4])ART['but'+n]=[160,butH(n),butArt(n)];
 ART.fis=[104,104,'<path d="M40 52H62L58 90H36Z" fill="#23262a"/><rect x="30" y="86" width="34" height="14" rx="4" fill="#0b6e8f"/><rect x="14" y="24" width="60" height="32" rx="12" fill="#0e93bd" stroke="#06546d" stroke-width="2"/><path d="M20 32H36M20 40H36M20 48H36" stroke="#06546d" stroke-width="3"/><path d="M58 56q8 2 4 14" fill="none" stroke="#f5a400" stroke-width="5"/><path d="M74 30H86L90 34V46L86 50H74Z" fill="#8b9096" stroke="#44484d" stroke-width="2"/><rect x="90" y="37" width="14" height="6" fill="#c9ced3"/>'];
 /* gerçekçi duy (yandan) ve ampul */
 const lg=(id,st,r)=>`<defs><${r?'radial':'linear'}Gradient id="${id}" ${r||''}>${st.map(([o,c,a=1])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</${r?'radial':'linear'}Gradient></defs>`;
@@ -136,7 +156,8 @@ function power(){if(!en)return 0;const v=id=>V.v[V.f(id)],a=v('t:P1'),b=v('t:P2'
  let w=a!==undefined&&b!==undefined&&Math.abs(a-b)>180?GUC.trafo:0;
  parts.forEach((p,i)=>{if(!p)return;
   if(p.k=='duy'&&p.b)w+=GUC.ampul*Math.min(1,drop(i,'1','2')/220)**2;
-  if(['zil','mzil','oto','dia'].includes(p.k)&&drop(i,'1','2')>8)w+=GUC[p.k];
+  if(['zil','mzil','oto'].includes(p.k)&&drop(i,'1','2')>8)w+=GUC[p.k];
+  if(p.k=='san'&&drop(i,'L','N')>180)w+=3;
   if(p.k=='mer'&&drop(i,'1','3')>180)w+=GUC.mer+(p.s2||p.until>Date.now()?GUC.role:0);
   if(p.k=='fis'&&running(p))w+=600;
   if(p.k=='imp'&&drop(i,'A1','A2')>180)w+=GUC.imp;
@@ -145,14 +166,17 @@ function power(){if(!en)return 0;const v=id=>V.v[V.f(id)],a=v('t:P1'),b=v('t:P2'
 let kwh=0,watt=0,tick=0;
 function meter(){$('kwh').textContent=kwh.toFixed(2).padStart(9,'0');$('pw').textContent=(watt&&watt<10?watt.toFixed(1).replace('.',','):Math.round(watt))+' W';$('led').setAttribute('fill',watt&&tick%4<2?'#ff2a2a':'#7a2a2a')}
 setInterval(()=>{tick++;kwh+=watt*.2*600/3.6e6;meter()},200);
-const P={adi:['Adi anahtar','a',['L','1']],kom:['Komütatör','k',['L','1','2']],vav:['Vaviyen','a',['L','1','2']],ara:['Ara vaviyen','a',['1','2','3','4']],but:['Liht buton','a',['1','2']],dim:['Dimmer','d',['L','Ç']],duy:['Duy','duy',['1','2']],amp:['Ampul','amp',[]],zil:['Zil (12 V)','zil',['1','2']],mzil:['Melodili zil (12 V)','zil',['1','2']],oto:['Kapı otomatiği','oto',['1','2']],dia:['Diyafon','dia',['1','2','3','4','5','6','7','8']],pas:['Zil butonu','pas',['1','2']],imp:['İmpuls röle','a',['A1','A2','1','2']],priz:['Topraklı priz','a',['L','PE','N']],fis:['Fişli matkap','a',[]],bant:['Elektrik bandı','bant',[]],mer:['Merdiven otomatiği','mer',['1','2','3','4']]};
+const P={adi:['Adi anahtar','a',['L','1']],kom:['Komütatör','k',['L','1','2']],vav:['Vaviyen','a',['L','1','2']],ara:['Ara vaviyen','a',['1','2','3','4']],but:['Liht buton','a',['1','2']],dim:['Dimmer','d',['L','Ç']],duy:['Duy','duy',['1','2']],amp:['Ampul','amp',[]],zil:['Zil (12 V)','zil',['1','2']],mzil:['Melodili zil (12 V)','zil',['1','2']],oto:['Kapı otomatiği','oto',['1','2']],dia:['Diyafon','dia',['1','2','3','4','5','6','7','8','Z']],san:['Diyafon santrali','san',['1','2','3','4','5','6','7','8','14','15','16','17','L','N']],but2:['2’li zil paneli','but',['1','2','O','KAPI','HOP','F1','F6']],but3:['3’lü zil paneli','but',['1','2','3','O','KAPI','HOP','F1','F6']],but4:['4’lü zil paneli','but',['1','2','3','4','O','KAPI','HOP','F1','F6']],pas:['Zil butonu','pas',['1','2']],imp:['İmpuls röle','a',['A1','A2','1','2']],priz:['Topraklı priz','a',['L','PE','N']],fis:['Fişli matkap','a',[]],bant:['Elektrik bandı','bant',[]],mer:['Merdiven otomatiği','mer',['1','2','3','4']]};
 /* uçların ne işe yaradığı: kısa etiket, uzun açıklama */
 const IMPS=200/1015,IMPT={'1':[127,90],A1:[162,270],A2:[150,915],'2':[150,1000]};
 const PIN={ara:{'1':['Giriş','Giriş 1: birinci vaviyenin 1 ucundan gelir'],'2':['Giriş','Giriş 2: birinci vaviyenin 2 ucundan gelir'],'3':['Çıkış','Çıkış 3: ikinci vaviyenin 1 ucuna gider'],'4':['Çıkış','Çıkış 4: ikinci vaviyenin 2 ucuna gider']},priz:{L:['Faz','Priz faz ucu (L): kahverengi kablo'],PE:['Toprak','Priz toprak ucu (PE): sarı-yeşil kablo'],N:['Nötr','Priz nötr ucu (N): mavi kablo']},
 fis:{L:['Faz','Fiş faz ucu (L): alıcıya giden faz'],PE:['Toprak','Fiş toprak ucu (PE): alıcının gövdesine'],N:['Nötr','Fiş nötr ucu (N): alıcıya giden nötr']},imp:{'1':['1 kontak girişi','Kontak girişi (1): faz (L) bağlanır'],A1:['A1 bobin','Bobin ucu (A1): butondan gelen faz bağlanır'],A2:['A2 bobin','Bobin ucu (A2): nötre (N) bağlanır'],'2':['2 kontak çıkışı','Kontak çıkışı (2): lambaya gider']},mer:{1:['Faz','Faz girişi: L ucundan gelir'],2:['Lamba','Lamba çıkışı: duya gider'],3:['Nötr','Nötr: N ucuna bağlanır'],4:['Buton','Buton girişi: zil butonu üzerinden N’ye gider']},
- dia:{1:['','Besleme: trafo S1'],2:['','Besleme: trafo S2'],3:['','Kapı butonu kontağı: trafo S1'],4:['','Kapı butonu kontağı: kapı otomatiği 1'],5:['','Daire zili girişi: zil butonu üzerinden trafo S2'],6:['','Daire zili ortak ucu: trafo S1'],7:['','Konuşma hattı (kapı ünitesine; simülatörde kullanılmaz)'],8:['','Dinleme hattı (kapı ünitesine; simülatörde kullanılmaz)']}};
+ dia:{...Object.fromEntries([1,2,3,4,5,6,7,8].map(n=>[n,[''+n,DAD[n]+': '+(n==4?'şemada kullanılmıyor':n>6?'kapı otomatiği devresi':'santral '+n+' ucuna')]])),Z:['Zil','Zil ucu (kahverengi): kapı önü panelindeki veya daire kapısındaki butona']},
+ san:{...Object.fromEntries([1,2,3,4,5,6,7,8].map(n=>[n,[''+n,DAD[n]+': diyafonların '+n+' ucu']])),14:['14','Hoparlör hattı: panel HOP ucu'],15:['15','Kapı hattı: panel KAPI ucu'],16:['16','Daire kapısı zil butonlarının ortak ucu'],17:['17','Ortak uç: panel ORTAK ucu'],L:['L','220 V faz'],N:['N','220 V nötr']}};
+for(const n of[2,3,4])PIN['but'+n]={...Object.fromEntries([...Array(n)].map((_,k)=>[k+1,['D'+(k+1),'Daire '+(k+1)+' butonu: diyafonun Zil ucuna']])),O:['ORTAK','Butonların ortak ucu: santral 17'],KAPI:['KAPI','Santral 15'],HOP:['HOP','Santral 14'],F1:['FOTO 1','Fotosel / isimlik aydınlatması: santral 1'],F6:['FOTO 6','Fotosel / isimlik aydınlatması: santral 6']};
 const HELP={mzil:'Melodili zil (12 V): 1 ucu → buton → trafo S2 (12 V), 2 ucu → trafo S1 (0 V). Butona basılı tutunca melodi çalar.',fis:'Fişli matkap (230 V): bir kasaya koyun, prize takmak için matkaba tıklayın. Prizi bağlayıp enerji verince çalışır.',ara:'Ara vaviyen: iki vaviyenin arasına bağlanır. 1–2 giriş, 3–4 çıkış. Tıkladıkça bağlantı düz (1→3, 2→4) ya da çapraz (1→4, 2→3) olur.',priz:'Topraklı priz: L → L (faz), N → N, PE → PE (toprak).',imp:'İmpuls röle (230 V bobin): L → buton → A1, A2 → N. L → 1, 2 → duy → N. Butona her basışta kontak konum değiştirir.',mer:'Merdiven otomatiği: 1 → L, 2 → duy, 3 → N, 4 → zil butonu → N. Duyun diğer ucu N’ye.',
- dia:'Diyafon (8 uç): 1-2 besleme (S1, S2), 3-4 kapı otomatı (S1 → 3, 4 → otomatik 1, otomatik 2 → S2), 5-6 daire zili (S2 → zil butonu → 5, 6 → S1), 7 konuşma, 8 dinleme (kapı ünitesine).'};
+ dia:'Diyafon: 1–6 uçları santraldeki aynı numaralara, 7–8 kapı otomatiği devresine, Zil ucu butona bağlanır.',san:'Diyafon santrali: L, N → 220 V. 1–8 diyafonlara, 14 HOP, 15 KAPI, 17 ORTAK zil paneline, 16 daire kapısı zil butonuna. Kapı otomatiği: trafo S1 → 7, 8 → otomatik 1, otomatik 2 → S2.'};
+for(const n of[2,3,4])HELP['but'+n]=n+' butonlu zil paneli: D uçları diyafonların Zil ucuna, ORTAK → santral 17, KAPI → 15, HOP → 14, FOTO 1/6 → santral 1 ve 6.';
 const KAS=[];for(const y of[320,545])for(const x of[345,550,755,960])KAS.push([x,y]);
 const BUAT=[[450,125],[850,125]];
 const COL=['#7a3f10','#1463c9','#111111','#d62828','#7a7f86','#2e9e3a'],PEC='#2e9e3a';
@@ -164,7 +188,9 @@ function pos(id){const[a,n]=id.split(':');
  if(a=='s')return[{L:105,N:157,PE:209}[n],235];
  if(a=='t')return{P1:[80,420],P2:[150,420],S1:[60,610],S2:[115,610],S3:[170,610]}[n];
  if(a[0]=='b')return polar(id,50);
- const i=+a.slice(1),[x,y]=KAS[i],t=P[parts[i].k][2];if(parts[i].k=='dia'){const q=t.indexOf(n);return[x+(q%4-1.5)*40,y+(q<4?64:104)]}if(parts[i].k=='imp')return[x+(IMPT[n][0]-115)*IMPS,y+(IMPT[n][1]-507)*IMPS];return[x+(t.indexOf(n)-(t.length-1)/2)*40,y+80]}
+ const i=+a.slice(1),[x,y]=KAS[i],t=P[parts[i].k][2];const k=parts[i].k;if(k=='dia')return n=='Z'?[x,y+108]:[x+(n-4.5)*24,y+72];
+ if(k=='san'){const q=['14','15','16','17','L','N'].indexOf(n);return q<0?[x+(n-4.5)*24,y+54]:[x+(q-2.5)*34,y+92]}
+ if(/^but\d/.test(k)){const q=['KAPI','HOP','F1','F6'].indexOf(n),m=+k[3]+1;return q<0?[x+((n=='O'?m-1:n-1)-(m-1)/2)*36,y+68]:[x+(q-1.5)*44,y+106]}if(parts[i].k=='imp')return[x+(IMPT[n][0]-115)*IMPS,y+(IMPT[n][1]-507)*IMPS];return[x+(t.indexOf(n)-(t.length-1)/2)*40,y+80]}
 /* ---- elektrik boruları: düğümler 0-7 kasalar, 8-9 buatlar ---- */
 const NODE=[...KAS,...BUAT];
 const PIPE=[[0,1],[1,2],[2,3],[4,5],[5,6],[6,7],[0,4],[1,5],[2,6],[3,7],[8,0],[8,1],[9,2],[9,3],[8,9]];
@@ -252,11 +278,12 @@ function solve(){const par={},f=x=>par[x]===undefined||par[x]==x?x:(par[x]=f(par
   if(p.k=='ara'){u(t('1'),t(p.s?'4':'3'));u(t('2'),t(p.s?'3':'4'))}
   if((p.k=='but'||p.k=='pas')&&p.s)u(t('1'),t('2'));
   if(p.k=='mer'&&(p.s2||p.until>Date.now()))u(t('1'),t('2'));
-  if(p.k=='dia'&&p.s)u(t('3'),t('4'));
+  if(p.k=='dia'&&p.s)u(t('7'),t('8'));
+  if(p.k=='san'){u(t('16'),t('17'));R.push([t('L'),t('N'),.01])}
+  if(/^but\d/.test(p.k)&&p.s)u(t('O'),t(''+p.s));
   if(p.k=='imp'){if(p.s)u(t('1'),t('2'));R.push([t('A1'),t('A2'),1])}
   if(p.k=='dim'){if(p.l==1)u(t('L'),t('Ç'));else if(p.l)R.push([t('L'),t('Ç'),p.l/(1-p.l)])}
-  if(['zil','mzil','oto','dia'].includes(p.k)||(p.k=='duy'&&p.b))R.push([t('1'),t('2'),1]);
-   if(p.k=='dia')R.push([t('5'),t('6'),1])});
+  if(['zil','mzil','oto'].includes(p.k)||(p.k=='duy'&&p.b))R.push([t('1'),t('2'),1])});
  const E=R.map(r=>[f(r[0]),f(r[1]),r[2]]);
  const run=fix=>{const v={...fix},q=Object.keys(fix),free=[];for(let j=0;j<q.length;j++)for(const[a,b]of E)for(const[x,y]of[[a,b],[b,a]])if(x==q[j]&&!q.includes(y)){q.push(y);free.push(y);v[y]=0}
   for(let n=0;n<500;n++)for(const x of free){let s=0,g=0;for(const[a,b,c]of E){if(a==x&&b!=x&&b in v){s+=c*v[b];g+=c}if(b==x&&a!=x&&a in v){s+=c*v[a];g+=c}}if(g)v[x]=s/g}return v};
@@ -270,12 +297,18 @@ function solve(){const par={},f=x=>par[x]===undefined||par[x]==x?x:(par[x]=f(par
   const s=run({[S]:0,[T]:12,[U]:24});if([S,T,U].some(x=>x==L||x==N)||L in s||N in s)return trip('12/24 V ile 220 V devreleri birbirine karışmış!');
   v={...v,...s}}
  V.v=v;
- const df=parts.findIndex((p,i)=>p&&p.k=='dia'&&drop(i,'5','6')>18);if(df>=0)trip('Diyafonun 5-6 zil girişi 12 V ile çalışır! S1 ve S2 uçlarını kullanın.');
-  const bad=parts.findIndex((p,i)=>p&&['zil','mzil','oto','dia'].includes(p.k)&&drop(i,'1','2')>60);
+ const hat=parts.flatMap((p,i)=>p&&(p.k=='dia'||p.k=='san')?[1,2,3,5,6].map(n=>[f('k'+i+':'+n),n]):[]);
+ if(hat.some(([r])=>v[r]>60))return trip('Diyafon hatlarına 220 V verilmiş! 220 V yalnızca santralin L ve N uçlarına bağlanır.');
+ if(hat.some(([r,n])=>hat.some(([q,m])=>q==r&&m!=n)))return trip('Diyafon hatları birbirine karışmış! Aynı numaraları aynı numaralara bağlayın.');
+  const bad=parts.findIndex((p,i)=>p&&['zil','mzil','oto'].includes(p.k)&&drop(i,'1','2')>60);
  if(bad>=0)trip(P[parts[bad].k][0].replace(' (12 V)','')+' 12 V ile çalışır, 220 V’a bağlanmış! Trafo çıkışını kullanın.')
-  const hi=parts.findIndex((p,i)=>p&&['zil','mzil','dia'].includes(p.k)&&drop(i,'1','2')>18);
+  const hi=parts.findIndex((p,i)=>p&&['zil','mzil'].includes(p.k)&&drop(i,'1','2')>18);
   if(hi>=0)trip(P[parts[hi].k][0].replace(' (12 V)','')+' 12 V ile çalışır, 24 V’a bağlanmış! S1 ve S2 uçlarını kullanın.')}
 /* merdiven otomatiği: 1 faz, 2 lamba, 3 nötr, 4 buton (buton 4 ile nötr arasında) */
+/* diyafon: 1,2,3,5,6 hatları enerjili santrale bağlıysa hazır; Zil ucu santral ortağına değince çalar */
+const santral=()=>parts.findIndex((p,i)=>p&&p.k=='san'&&drop(i,'L','N')>180);
+function eksik(i){const j=santral();return j<0?null:[1,2,3,5,6].filter(n=>V.f('k'+i+':'+n)!=V.f('k'+j+':'+n))}
+function caliyor(i){const e=eksik(i);return!!e&&!e.length&&V.f('k'+i+':Z')==V.f('k'+santral()+':17')}
 function stairs(){let again=false;parts.forEach((p,i)=>{if(p&&p.k=='imp'){const on=en&&drop(i,'A1','A2')>180;if(on&&!p.coil){p.s=!p.s;again=true;click();msg='İmpuls röle kontağı '+(p.s?'kapandı.':'açıldı.')}p.coil=on;return}if(!p||p.k!='mer')return;
  if(!en||!(drop(i,'1','3')>180)){p.until=0;return}
  const n=V.v[V.f('k'+i+':3')],b=V.v[V.f('k'+i+':4')];
@@ -303,6 +336,10 @@ function netOf(id){const net=new Set([id]);let n=0;
  return net}
 const netKey=id=>[...netOf(id)].sort()[0];
 function netColor(id){const net=netOf(id);
+ const uclar=[...net].filter(x=>x[0]=='k').map(x=>[parts[nodeOf(x)]?.k||'',x.split(':')[1]]);
+ for(const[k,n]of uclar)if((k=='dia'||k=='san')&&DR[n])return DR[n];
+ if(uclar.some(([k,n])=>(k=='dia'&&n=='Z')||(k=='san'&&n=='16')||(/^but\d/.test(k)&&+n)))return ZR;
+ if(uclar.some(([k,n])=>(k=='san'&&['14','15','17'].includes(n))||(/^but\d/.test(k)&&['O','KAPI','HOP'].includes(n))))return SY;
  return net.has('s:N')?'#1463c9':net.has('s:PE')?PEC:net.has('s:L')?'#7a3f10':'#111111'}
 const AUTO=['#111111','#d62828','#7b2cbf','#e8720c','#7a7f86','#0a8f9c','#c2468f','#6b8e23'];
 function paint(){const nets=new Map();wires.forEach(w=>{const k=netKey(w.a);(nets.get(k)||nets.set(k,[]).get(k)).push(w)});
@@ -348,7 +385,10 @@ function click(){sound('tik',true,140,'square');setTimeout(()=>sound('tik',false
 const img=(k,x,y,w,h,a=ART[k][2])=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${ART[k][0]} ${ART[k][1]}" overflow="visible">${a}</svg>`;
 const txt=(s,x,y,z=13,x2='')=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" ${x2}>${s}</text>`;
 const hit=(x,y,w,h,e)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent" ${e}/>`;
-function term(id,label,pin){const[x,y]=pos(id);return`<g class="t" data-t="${id}">${pin?`<title>${label}: ${pin[1]}</title>`+txt(pin[0],x,y+35,11,'stroke-width="3" paint-order="stroke" style="stroke:var(--board);fill:var(--pin)"'):''}<circle cx="${x}" cy="${y}" r="${id[0]=='b'?13:15}" fill="transparent"/><circle cx="${x}" cy="${y}" r="8" fill="${sel==id?'#ffd60a':'#c9a227'}" stroke="#333" stroke-width="2"/>${label?txt(label,x,y+22,12,'stroke-width="3" paint-order="stroke" style="stroke:var(--board)"'):''}</g>`}
+function term(id,label,pin){const[x,y]=pos(id),pk=id[0]=='k'?parts[nodeOf(id)]?.k:'',n=id.split(':')[1];
+ if((pk=='dia'||pk=='san')&&DR[n])return`<g class="t" data-t="${id}"><title>${n}: ${pin[1]}</title><circle cx="${x}" cy="${y}" r="10.5" fill="${DR[n]}" stroke="${sel==id?'#00c8ff':'#333'}" stroke-width="${sel==id?4:1.5}"/><text x="${x}" y="${y+4}" font-size="12" text-anchor="middle" style="fill:${[3,4,5,7].includes(+n)?'#111':'#fff'}">${n}</text></g>`;
+ if(pk=='san'||pk=='dia'||/^but\d/.test(pk))return`<g class="t" data-t="${id}"><title>${pin[1]}</title><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><circle cx="${x}" cy="${y}" r="8" fill="${sel==id?'#ffd60a':'#c9a227'}" stroke="#333" stroke-width="2"/>${txt(pin[0],x,y+20,10,'stroke-width="3" paint-order="stroke" style="stroke:var(--board)"')}</g>`;
+ return`<g class="t" data-t="${id}">${pin?`<title>${label}: ${pin[1]}</title>`+txt(pin[0],x,y+35,11,'stroke-width="3" paint-order="stroke" style="stroke:var(--board);fill:var(--pin)"'):''}<circle cx="${x}" cy="${y}" r="${id[0]=='b'?13:15}" fill="transparent"/><circle cx="${x}" cy="${y}" r="8" fill="${sel==id?'#ffd60a':'#c9a227'}" stroke="#333" stroke-width="2"/>${label?txt(label,x,y+22,12,'stroke-width="3" paint-order="stroke" style="stroke:var(--board)"'):''}</g>`}
 /* ---- geri alma: yalnızca kurulum değişiklikleri (malzeme, kablo, ek, bant) kaydedilir ---- */
 const hist=[];let last=null;
 const snap=()=>({parts:parts.map(p=>p&&{...p}),wires:wires.map(w=>({...w})),joints:joints.map(g=>[[...g],!!g.b])});
@@ -377,7 +417,7 @@ function draw(){solve();stairs();let bell=false,buzz=false,mel=false,uc='';
   k=(id,x,y)=>id[0]=='b'?polar(id,115):[x,y+s],A=w.a[0]=='b',B=w.b[0]=='b',
   D=ducted(w)||((A?`M${M(polar(w.a,35))}L${a} ${b}`:`M${a} ${b}`)+`C${M(k(w.a,a,b))} ${M(k(w.b,c,d))} ${c} ${d}`+(B?`L${M(polar(w.b,35))}`:''));
   if(w==selW)h+=line(D,'#00c8ff',11);
-  h+=`<path d="${D}" fill="none" stroke="#e8e8e8" stroke-width="${RT.has(w)?5:6}" stroke-linecap="round" pointer-events="none"/>`+line(D,w.c,RT.has(w)?3.5:4)+`<path class="c" data-w="${i}" d="${D}" fill="none" stroke="transparent" stroke-width="${RT.has(w)?7:12}"/>`;
+  h+=`<path d="${D}" fill="none" stroke="${[DR[3],DR[4],DR[5]].includes(w.c)?'#555b61':'#e8e8e8'}" stroke-width="${RT.has(w)?5:6}" stroke-linecap="round" pointer-events="none"/>`+line(D,w.c,RT.has(w)?3.5:4)+`<path class="c" data-w="${i}" d="${D}" fill="none" stroke="transparent" stroke-width="${RT.has(w)?7:12}"/>`;
   for(const id of[w.a,w.b])if(id[0]=='k'&&parts[nodeOf(id)]?.k=='imp'){const t=pos(id),d=`M${M(t)}L${NODE[nodeOf(id)][0]-36} ${t[1]}`;uc+=line(d,'#e8e8e8',5)+line(d,w.c,3.5)}
    for(const id of[w.a,w.b]){if(id[0]!='b')continue;const j=joints.find(g=>g.includes(id)),[mx,my]=polar(id,37);
    uc+=`<g class="t" data-t="${id}">`+C(mx,my,9,jsel==id?'#ffd60a':'transparent','fill-opacity=".6"')+(j?'':line(`M${M(polar(id,35))}L${M(polar(id,23))}`,'#d98a3d',3))+'</g>'}});
@@ -405,9 +445,13 @@ function draw(){solve();stairs();let bell=false,buzz=false,mel=false,uc='';
   else if(p.k=='oto'){const el=drop(i,'1','2')>8,open=el||p.s||p.open>Date.now();buzz=buzz||el;
    h+=img('oto',x-80,y-57,160,108,otoArt(open,p.s)); uc+=hit(x-42,y-22,42,40,`data-press="${i}"`);
    st=open?(el?'Açık (elektrikle)':'Açık (butonla)'):'Kilitli. Kırmızı butona basın'}
-  else if(p.k=='dia'){const on=drop(i,'1','2')>8,cal=on&&drop(i,'5','6')>8;bell=bell||cal;if(cal)h+=txt('🔔',x+100,y-30,24);
+  else if(p.k=='san'){const on=drop(i,'L','N')>180;h+=img('san',x-88,y-70,176,104,sanArt(on))}
+  else if(/^but\d/.test(p.k)){const n=+p.k[3],H=168,w=160*H/butH(n),q=H/butH(n),y0=y-112,j=santral(),lit=j>=0&&V.f('k'+i+':F1')==V.f('k'+j+':1')&&V.f('k'+i+':F6')==V.f('k'+j+':6');
+   h+=img(p.k,x-w/2,y0,w,H,butArt(n,p.s,lit));
+   for(let k=1;k<=n;k++)uc+=hit(x-w/2+20*q,y0+(172+(k-1)*46-4)*q,128*q,42*q,`data-press="${i}" data-n="${k}"`)}
+  else if(p.k=='dia'){const e=eksik(i),on=!!e&&!e.length,cal=caliyor(i);bell=bell||cal;if(cal)h+=txt('🔔',x+100,y-30,24);
    h+=img('dia',x-85,y-51,170,102,diaArt(on,p.s)); uc+=hit(x+18,y+8,36,24,`data-press="${i}"`);
-   st=p.s?'Otomat butonu basılı':on?'Enerjili':'Besleme yok'}
+   st=''}
   else if(p.k=='imp'){const S=IMPS;h+=hit(x-23,y-100,46,200,'')+img('imp',x-115*S,y-507*S,230*S,1015*S);
     st='İmpuls röle: '+(p.s?'kontak kapalı (I)':'kontak açık (O)')}
    else if(p.k=='fis'){const r=running(p),an=(a,v,d)=>`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite"/>`;
@@ -428,7 +472,7 @@ function draw(){solve();stairs();let bell=false,buzz=false,mel=false,uc='';
    if(p.k=='but'){const g=drop(i,'1','2')>5;st=p.s?'Basılı':'Butona basın';h+=`<circle cx="${x}" cy="${y+28}" r="7" fill="${g?'#ff7b00':'#bbb'}"/>`; uc+=hit(x-52,y-52,104,104,`data-press="${i}"`)}
    if(p.k=='kom'){st=`1: ${p.s?'açık':'kapalı'}, 2: ${p.s2?'açık':'kapalı'}`;h+=`<rect x="${x-26}" y="${y-32}" width="24" height="64" fill="#1565a8" opacity="${p.s?.35:0}"/><rect x="${x+2}" y="${y-32}" width="24" height="64" fill="#1565a8" opacity="${p.s2?.35:0}" data-r="1"/>`+hit(x,y-52,52,104,'data-r="1"')}
    else if(p.s)h+=`<rect x="${x-13}" y="${y-30}" width="26" height="60" fill="#1565a8" opacity=".35"/>`}
-  h+='</g>';if(!['oto','dia','mer','imp'].includes(p.k))h+=txt(P[p.k][0],x,y-(p.k=='duy'?96:66),13);if(!['oto','dia'].includes(p.k))h+=txt(st,x,y+(['mer','priz','fis','ara','mat'].includes(p.k)?132:120),12);
+  h+='</g>';if(!['oto','dia','mer','imp','san','but2','but3','but4'].includes(p.k))h+=txt(P[p.k][0],x,y-(p.k=='duy'?96:66),13);if(!['oto','dia','san','but2','but3','but4'].includes(p.k))h+=txt(st,x,y+(['mer','priz','fis','ara','mat'].includes(p.k)?132:120),12);
   P[p.k][2].forEach(n=>{const id='k'+i+':'+n;if(p.k!='imp'){uc+=term(id,n,PIN[p.k]?.[n]);return}
     const[a,b]=pos(id),I=PIN.imp[n];uc+=`<g class="t" data-t="${id}"><title>${I[1]}</title>${C(a,b,7,sel==id?'#ffd60a':'#c9a227','stroke="#333" stroke-width="2"')}${txt(I[0],x+30,b+4,11,'stroke-width="3" paint-order="stroke" style="text-anchor:start;stroke:var(--board);fill:var(--pin)"')}</g>`})});
  if(selK!=null&&parts[selK]){const[x,y]=KAS[selK];h+=R(x-92,y-108,184,244,'none',14,'stroke="#00a6e0" stroke-width="3" stroke-dasharray="9 6" pointer-events="none"')}
@@ -531,7 +575,7 @@ sv.addEventListener('pointerdown',e=>{if(drag||e.button>0)return;closePick();con
  if(m=q('[data-t]'))begin(e,{type:'wire',from:m.dataset.t});
  else if(m=q('[data-press]')){const i=+m.dataset.press,p=parts[i];
   if(del){remove(i);draw();return}
-  begin(e,{type:'press',i});p.s=true;sel=null;audio();
+  begin(e,{type:'press',i});p.s=+m.dataset.n||true;sel=null;audio();
   if(p.k=='oto'){click();p.open=Date.now()+1500;setTimeout(draw,1550)}
   draw()}
  else if(m=q('[data-w]')){selW=wires[+m.dataset.w];selJ=jsel=sel=null;if(del)delSel();else{msg='Kablo seçildi. Rengini açılan paletten seçin; silmek için Delete veya “Seçileni sil”.';draw();openPick(e.clientX,e.clientY)}}
@@ -595,7 +639,7 @@ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toL
 $('del').onclick=()=>{del=!del;tool=null;msg=del?'Sökmek için malzemeye tıklayın. Kablo tıklanınca her zaman sökülür.':'';draw()};
 let sure=false;$('clr').onclick=e=>{if(!sure){sure=true;e.target.textContent='Emin misiniz? Tekrar tıklayın';setTimeout(()=>{sure=false;e.target.textContent='Panoyu temizle'},3000);return}parts.fill(null);wires=[];sel=selK=null;en=false;sg=false;sure=false;e.target.textContent='Panoyu temizle';msg='Pano temizlendi.';draw()};
 const T=[['Görev seçin',''],['Adi anahtar','L → anahtar L. Anahtar 1 → duy 1. Duy 2 → N.'],['Komütatör','L → komütatör L. 1 ve 2 çıkışları ayrı duyların 1 ucuna, duyların 2 uçları N’ye.'],['Vaviyen','L → 1. vaviyen L. İki vaviyenin 1–1 ve 2–2 uçlarını bağlayın. 2. vaviyen L → duy → N.'],['Ara vaviyen','L → 1. vaviyen L. 1. vaviyenin 1–2 uçları → ara vaviyen 1–2. Ara vaviyen 3–4 → 2. vaviyenin 1–2 uçları. 2. vaviyen L → duy → N.'],['Liht butonla zil','L → trafo P1, N → P2. S1 → buton → zil → S2.'],['Dimmer','L → dimmer L. Dimmer Ç → duy 1. Duy 2 → N.'],
-['Buatta ek yapma','Buat 1’e şu kabloları çekin: L, anahtar L, anahtar 1, duy 1, duy 2, N. Sonra uçları ikişer burun: L + anahtar L, anahtar 1 + duy 1, duy 2 + N.'],['Butonla kapı otomatiği','L → trafo P1, N → P2. S1 (0 V) → zil butonu → kapı otomatiği → S3 (24 V AC).'],['Merdiven otomatiği','L → otomatik 1, N → otomatik 3. Otomatik 2 → duy 1, duy 2 → N. Otomatik 4 → zil butonu 1, zil butonu 2 → N. Sigortayı kaldırıp START’a basın.'],['Diyafonla kapı açma','L → P1, N → P2. S1 → diyafon 1 ve 3. Diyafon 2 → S2. Diyafon 4 → otomatik 1. Otomatik 2 → S2.']];
+['Buatta ek yapma','Buat 1’e şu kabloları çekin: L, anahtar L, anahtar 1, duy 1, duy 2, N. Sonra uçları ikişer burun: L + anahtar L, anahtar 1 + duy 1, duy 2 + N.'],['Butonla kapı otomatiği','L → trafo P1, N → P2. S1 (0 V) → zil butonu → kapı otomatiği → S3 (24 V AC).'],['Merdiven otomatiği','L → otomatik 1, N → otomatik 3. Otomatik 2 → duy 1, duy 2 → N. Otomatik 4 → zil butonu 1, zil butonu 2 → N. Sigortayı kaldırıp START’a basın.'],['Diyafonla kapı açma','Santral L, N → 220 V. Diyafonun 1, 2, 3, 5, 6 uçları → santraldeki aynı numaralar. Trafo S1 → santral 7, santral 8 → otomatik 1, otomatik 2 → S2. Diyafon 7, 8 → santral 7, 8. Sigortayı kaldırıp START’a basın, K.OTM butonuna basın.'],['Diyafonda zil çaldırma','Diyafonla kapı açma bağlantısına ek olarak: panel ORTAK → santral 17, panel D1 → 1. diyafonun Zil ucu, D2 → 2. diyafonun Zil ucu. Daire zili için: santral 16 → zil butonu → Zil ucu.']];
 T.forEach((t,i)=>$('task').add(new Option(t[0],i)));$('task').onchange=e=>{msg=T[e.target.value][1];draw()};
 draw();
 </script></body></html>
