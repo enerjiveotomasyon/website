@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tesisat Simülatörü</title>
-<meta name="claude:search" content="Elektrik tesisatı eğitim simülatörü. Panodaki kasalara anahtar, dimmer, duy, zil, melodili zil, kapı otomatiği, diyafon, diyafon santrali, zil paneli, buton ve merdiven otomatiği sürüklenip yerleştirilir, bağlantı noktaları kabloyla birleştirilir ve enerji verilerek devre denenir. Masa tipi tesisat eğitim setine benzer.">
+<meta name="claude:search" content="Elektrik tesisatı eğitim simülatörü. Panodaki kasalara anahtar, dimmer, duy, zil, melodili zil, kapı otomatiği, diyafon, diyafon santrali, zil paneli, buton ve merdiven otomatiği sürüklenip yerleştirilir, bağlantı noktaları kabloyla birleştirilir ve enerji verilerek devre denenir. Tesisat plançetesine benzer.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#dde1e4;--card:#fff;--ink:#18242f;--ac:#1565a8;--board:#fbfbf8;--btx:#18242f;--pin:#1565a8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -406,7 +406,7 @@ function undo(){if(!hist.length||drag)return;const o=hist.pop();
  parts=o.parts.map(p=>p&&{...p,coil:false,until:0,open:0});wires=o.wires;joints=o.joints.map(([g,b])=>{const j=[...g];j.b=b;return j});
  sel=selK=selW=selJ=jsel=tool=null;last=snap();closePick();msg='Son işlem geri alındı.';draw()}
 function draw(){solve();stairs();let bell=false,buzz=false,mel=false,uc='';
- let h='<rect width="1100" height="680" rx="10" style="fill:var(--board)" stroke="#9aa3ab" stroke-width="8"/>'+txt('MASA TİPİ TESİSAT EĞİTİM SETİ',650,32,20)+'<line x1="240" y1="14" x2="240" y2="666" stroke="#bbb"/>';
+ let h='<rect width="1100" height="680" rx="10" style="fill:var(--board)" stroke="#9aa3ab" stroke-width="8"/>'+txt('TESİSAT PLANÇETESİ',650,32,20)+'<line x1="240" y1="14" x2="240" y2="666" stroke="#bbb"/>';
  uc+=term('s:L','L')+term('s:N','N')+term('s:PE','PE')+['P1','P2'].map(n=>term('t:'+n,n)).join('')+[['S1','0 V','Ortak uç'],['S2','12 V','S1 ile arasında 12 V AC'],['S3','24 V','S1 ile arasında 24 V AC']].map(([n,a,b])=>term('t:'+n,n,[a,b])).join('');
  BUAT.forEach(([x,y],i)=>{const E='stroke="#000" stroke-width="1.5"';let g='';
   /* yanlarda dörder, üstte ve altta ikişer boru ağzı */
